@@ -16,7 +16,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -71,6 +70,8 @@ data class AutoPodcast(val id: String, val title: String, val coverUrl: String?)
 data class ContentSettings(
     // True when videos show in the Home, which keeps to music otherwise
     val showVideos: Boolean = false,
+    // True to take the quick picks from YouTube Music instead of working them out from what was listened to
+    val quickPicksFromYouTube: Boolean = true,
     // True when songs and albums marked explicit stay out of the Home and the search
     val hideExplicit: Boolean = false,
     // True when the playlist of Shorts stays out of the library
@@ -247,6 +248,7 @@ private fun autoPodcastsOf(json: String?): List<AutoPodcast> = runCatching {
     }
 }.getOrDefault(emptyList())
 private val ShowVideosKey = booleanPreferencesKey("show_videos")
+private val QuickPicksYouTubeKey = booleanPreferencesKey("quick_picks_youtube")
 private val HideExplicitKey = booleanPreferencesKey("hide_explicit")
 private val HideShortsKey = booleanPreferencesKey("hide_shorts")
 private val CountryKey = stringPreferencesKey("content_country")
@@ -294,7 +296,6 @@ private val ProxyPasswordKey = stringPreferencesKey("proxy_password")
 private val PauseHistoryKey = booleanPreferencesKey("pause_history")
 private val UpdatesPausedKey = booleanPreferencesKey("updates_paused")
 private val UpdateIntervalKey = stringPreferencesKey("update_interval")
-private val LastUpdateCheckKey = longPreferencesKey("last_update_check")
 private val DismissedUpdateKey = stringPreferencesKey("dismissed_update")
 
 // The year of the retrospective that was told about, the one that was read in the Activity and the one that was deleted from it
@@ -340,6 +341,7 @@ class SettingsStore(context: Context) {
     val content: Flow<ContentSettings> = dataStore.data.map { preferences ->
         ContentSettings(
             showVideos = preferences[ShowVideosKey] ?: false,
+            quickPicksFromYouTube = preferences[QuickPicksYouTubeKey] ?: true,
             hideExplicit = preferences[HideExplicitKey] ?: false,
             hideShorts = preferences[HideShortsKey] ?: false,
             country = preferences[CountryKey]
@@ -463,8 +465,7 @@ class SettingsStore(context: Context) {
         )
     }
 
-    // When the last check was made, and the version the user said later to, so it is not asked again
-    val lastUpdateCheck: Flow<Long> = dataStore.data.map { it[LastUpdateCheckKey] ?: 0L }
+    // The version the user said later to, so it is not asked again
     val dismissedUpdate: Flow<String?> = dataStore.data.map { it[DismissedUpdateKey] }
 
     // The notice of the retrospective of the year, which year it was told about, read and deleted
@@ -490,10 +491,6 @@ class SettingsStore(context: Context) {
 
     suspend fun setUpdateInterval(value: UpdateInterval) {
         dataStore.edit { it[UpdateIntervalKey] = value.name }
-    }
-
-    suspend fun setLastUpdateCheck(value: Long) {
-        dataStore.edit { it[LastUpdateCheckKey] = value }
     }
 
     suspend fun setDismissedUpdate(value: String) {
@@ -637,6 +634,11 @@ class SettingsStore(context: Context) {
 
     suspend fun setSyncToAccount(value: Boolean) {
         dataStore.edit { it[SyncToAccountKey] = value }
+    }
+
+    // Where the quick picks of the Home come from
+    suspend fun setQuickPicksFromYouTube(value: Boolean) {
+        dataStore.edit { it[QuickPicksYouTubeKey] = value }
     }
 
     suspend fun setShowVideos(value: Boolean) {

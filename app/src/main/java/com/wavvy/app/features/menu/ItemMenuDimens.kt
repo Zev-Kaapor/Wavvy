@@ -11,8 +11,6 @@ object ItemMenuDimens {
 
     // The head of the menu with the name and the close button
     val HeaderTop = 16.dp
-    val HeaderBottom = 8.dp
-    val CloseEnd = 12.dp
 
     // How faint an option is while it cannot be used
     const val DisabledAlpha = 0.4f
@@ -20,7 +18,6 @@ object ItemMenuDimens {
     // The lines under the buttons, their height, icon and the room between the icon and the words
     val RowHeight = 56.dp
     val RowIcon = 24.dp
-    val RowTextStart = 24.dp
 
     // Menu of a song as the old Wavvy drew it, the cover on top, its corners and the room after it
     val HeaderCover = 64.dp

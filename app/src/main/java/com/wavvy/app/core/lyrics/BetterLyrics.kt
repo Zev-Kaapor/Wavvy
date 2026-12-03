@@ -93,7 +93,7 @@ internal object BetterLyrics {
 
         val words = mergeSpans(spans)
         val text = if (words.isEmpty()) directText(p).trim() else lineText(words)
-        val main = text.takeIf { it.isNotEmpty() }?.let { LyricLine(startMs, it, words) }
+        val main = text.takeIf { it.isNotEmpty() }?.let { LyricLine(startMs, it, words, isBackgroundLine) }
         return listOfNotNull(main) + background
     }
 
@@ -116,7 +116,7 @@ internal object BetterLyrics {
             words.isEmpty() -> directText(span).trim()
             else -> lineText(words)
         }
-        return text.takeIf { it.isNotEmpty() }?.let { LyricLine(startMs, it, words) }
+        return text.takeIf { it.isNotEmpty() }?.let { LyricLine(startMs, it, words, isBackground = true) }
     }
 
     // A timed piece of a word, with whether a space follows it

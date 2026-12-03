@@ -131,13 +131,15 @@ private fun HomeContent(
     // Back at the top when the tab is opened again
     OnTabLeft(MainTab.HOME.route) { listState.scrollToItem(0) }
 
-    // What the user pinned, what was listened to the longest and then the items of the shelves, without repeats
-    // The speed dial is left out when a filter is selected
+    // What was pinned and listened to the longest, then the songs of the shelves before the rest, left out while a filter is selected
     val speedDial = remember(state.sections, state.selectedFilter, state.keepListening, state.pinned) {
         if (state.selectedFilter != null) {
             emptyList()
         } else {
-            (state.pinned + state.keepListening + state.sections.flatMap { it.items }).distinctBy { it.id }.take(HomeDimens.SpeedDialMaxItems)
+            // The songs of the shelves in rows come after the others, since the quick picks right below show them
+            val (rows, shelves) = state.sections.partition { it.isSongRows }
+            val found = (shelves + rows).flatMap { it.items }.sortedBy { it.kind != HomeItemKind.Song }
+            (state.pinned + state.keepListening + found).distinctBy { it.id }.take(HomeDimens.SpeedDialMaxItems)
         }
     }
 
@@ -208,8 +210,10 @@ private fun HomeContent(
                         }
                     }
 
-                    // Songs like the ones listened to lately and the ones that were forgotten, hidden until there is something to show
-                    if (state.selectedFilter == null && state.quickPicks.isNotEmpty()) {
+                    // The quick picks, from what was listened to or the shelf of YouTube Music when asked, then not drawn twice
+                    val youTubePicks = if (state.quickPicksFromYouTube && state.selectedFilter == null) state.sections.firstOrNull { it.isSongRows } else null
+                    val quickPicks = youTubePicks?.items ?: state.quickPicks
+                    if (state.selectedFilter == null && quickPicks.isNotEmpty()) {
                         item(key = "quick_picks") {
                             HomeShelf(
                                 section = HomeSection(
@@ -217,7 +221,7 @@ private fun HomeContent(
                                     label = null,
                                     thumbnailUrl = null,
                                     link = null,
-                                    items = state.quickPicks
+                                    items = quickPicks
                                 ),
                                 onItemClick = onItemClick
                             )
@@ -237,7 +241,7 @@ private fun HomeContent(
                         item(key = "account_playlists") { AccountPlaylists(items = state.accountPlaylists, onItemClick = onItemClick) }
                     }
 
-                    itemsIndexed(state.sections, key = { index, _ -> "section_$index" }) { _, section ->
+                    itemsIndexed(state.sections.filter { it !== youTubePicks }, key = { index, _ -> "section_$index" }) { _, section ->
                         HomeShelf(section = section, onItemClick = onItemClick)
                     }
                 }

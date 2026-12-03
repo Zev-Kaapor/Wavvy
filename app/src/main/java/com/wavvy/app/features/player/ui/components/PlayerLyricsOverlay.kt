@@ -86,6 +86,7 @@ fun PlayerLyricsOverlay(
                 positionMs = positionMs,
                 onSeek = onSeek,
                 isLandscape = frame != null,
+                isShown = visible,
                 modifier = if (frame != null) {
                     Modifier
                         .padding(top = frame.barBottom, bottom = frame.queueListBottom)

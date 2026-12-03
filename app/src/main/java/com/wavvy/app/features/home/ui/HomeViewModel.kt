@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ import com.wavvy.app.features.home.data.HomeFilter
 import com.wavvy.app.features.home.data.HomeItem
 import com.wavvy.app.features.playlist.data.PlaylistChanges
 import com.wavvy.app.features.playlist.data.PlaylistEvent
+import com.wavvy.app.features.settings.data.SettingsStore
 import com.wavvy.app.features.settings.data.ContentPrefs
 import com.wavvy.app.features.home.data.HomeRepository
 import com.wavvy.app.features.home.data.HomeSection
@@ -52,6 +55,8 @@ data class HomeUiState(
     val pinned: List<HomeItem> = emptyList(),
     // Songs like the ones listened to lately, worked out when the Home opens or is refreshed so it does not change while listening
     val quickPicks: List<HomeItem> = emptyList(),
+    // True when the user asked for the quick picks of YouTube Music
+    val quickPicksFromYouTube: Boolean = true,
     // Songs listened to a lot before and much less lately, worked out with the quick picks
     val forgotten: List<HomeItem> = emptyList(),
     val continuation: String? = null,
@@ -97,6 +102,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     delay(CreatedRefreshMillis)
                     requestAccountPlaylists()
                 }
+            }
+        }
+
+        // Where the quick picks come from, as chosen in the settings
+        viewModelScope.launch {
+            SettingsStore(getApplication<Application>()).content.map { it.quickPicksFromYouTube }.distinctUntilChanged().collect { isFromYouTube ->
+                mutableState.update { it.copy(quickPicksFromYouTube = isFromYouTube) }
             }
         }
         load()

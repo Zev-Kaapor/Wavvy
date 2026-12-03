@@ -81,6 +81,7 @@ import kotlin.math.abs
 import com.wavvy.app.R
 import com.wavvy.app.core.designsystem.icons.WavvyIcons
 import com.wavvy.app.core.designsystem.theme.WavvyTheme
+import com.wavvy.app.core.lyrics.LyricLine
 import com.wavvy.app.core.lyrics.LyricWord
 import com.wavvy.app.core.lyrics.LyricsAlignment
 import com.wavvy.app.core.lyrics.LyricsDisplay
@@ -104,6 +105,7 @@ fun LyricsView(
     positionMs: () -> Long,
     onSeek: (Long) -> Unit,
     isLandscape: Boolean,
+    isShown: Boolean,
     modifier: Modifier = Modifier
 ) {
     var hasTimedOut by remember { mutableStateOf(false) }
@@ -120,7 +122,7 @@ fun LyricsView(
     Box(modifier = modifier.fillMaxSize()) {
         when {
             state is LyricsState.Loading && !hasTimedOut -> LoadingLyrics()
-            state is LyricsState.Ready -> LyricsList(state = state, settings = settings, positionMs = positionMs, onSeek = onSeek, isLandscape = isLandscape)
+            state is LyricsState.Ready -> LyricsList(state = state, settings = settings, positionMs = positionMs, onSeek = onSeek, isLandscape = isLandscape, isShown = isShown)
             else -> NotFoundLyrics()
         }
     }
@@ -133,9 +135,11 @@ private fun LyricsList(
     settings: LyricsSettings,
     positionMs: () -> Long,
     onSeek: (Long) -> Unit,
-    isLandscape: Boolean
+    isLandscape: Boolean,
+    isShown: Boolean
 ) {
     val lines = state.lyrics.lines
+    val rows = remember(lines) { rowsOf(lines) }
     // Static mode shows timed lyrics as plain text too
     val isSynced = state.lyrics.isSynced && settings.display == LyricsDisplay.Synced
     val style = LineStyle(
@@ -170,7 +174,7 @@ private fun LyricsList(
         // Line being sung, it changes only when the song reaches the next line
         val activeIndex by remember(lines, isSynced) {
             derivedStateOf {
-                if (!isSynced) -1 else manualIndex ?: lines.indexOfLast { it.timeMs <= positionMs() }.coerceAtLeast(0)
+                if (!isSynced) -1 else manualIndex ?: rows.indexOfLast { lines[it.main].timeMs <= positionMs() }.coerceAtLeast(0)
             }
         }
 
@@ -181,7 +185,7 @@ private fun LyricsList(
             val sinceSeek = System.currentTimeMillis() - lastSeekAt
             if (abs(position - lastPosition) > PlayerDimens.LyricJumpMillis && sinceSeek > PlayerDimens.LyricSeekGraceMillis) {
                 manualIndex = null
-                val index = lines.indexOfLast { it.timeMs <= position }.coerceAtLeast(0)
+                val index = rows.indexOfLast { lines[it.main].timeMs <= position }.coerceAtLeast(0)
                 if (!isBrowsing) listState.scrollToItem(index + 1, -centerOffset)
             }
             lastPosition = position
@@ -211,12 +215,15 @@ private fun LyricsList(
                 Spacer(Modifier.height(if (isSynced) height * syncedTop else PlayerDimens.PlainLyricsTop))
             }
 
-            itemsIndexed(lines, key = { index, line -> "$index-${line.timeMs}" }) { index, line ->
+            itemsIndexed(rows, key = { index, row -> "$index-${lines[row.main].timeMs}" }) { index, row ->
+                val line = lines[row.main]
+                val translationOf = { place: Int -> translated?.getOrNull(place)?.takeIf { it.isNotBlank() && it != lines[place].text } }
                 LyricLineItem(
                     text = line.text,
                     words = line.words,
                     positionMs = positionMs,
-                    translation = translated?.getOrNull(index)?.takeIf { it.isNotBlank() && it != line.text },
+                    translation = translationOf(row.main),
+                    background = row.background.map { lines[it] to translationOf(it) },
                     isCurrent = index == activeIndex,
                     isSynced = isSynced,
                     distanceFromActive = if (isSynced) index - activeIndex else 0,
@@ -237,14 +244,14 @@ private fun LyricsList(
             item { Spacer(Modifier.height(if (isSynced) height * PlayerDimens.LyricsEndFraction else PlayerDimens.PlainLyricsBottom)) }
         }
 
-        // Follows the song again, standing it rests in the room under the lyrics so it covers no line, lying above the fade of the end
+        // Follows the song again, on the side of the lines, standing in the room under them, lying above the fade of the end
         AnimatedVisibility(
-            visible = isSynced && isBrowsing,
+            visible = isSynced && isBrowsing && isShown,
             enter = fadeIn(),
-            exit = fadeOut(),
+            exit = fadeOut(tween(PlayerDimens.LyricsSyncExitMillis)),
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = if (isLandscape) PlayerDimens.LyricSideLandscape else PlayerDimens.LyricSide)
+                .align(style.bottom)
+                .padding(horizontal = if (isLandscape) PlayerDimens.LyricSideLandscape else PlayerDimens.LyricSide)
                 .then(if (isLandscape) Modifier.padding(bottom = height * PlayerDimens.LyricsFadeFraction) else Modifier.offset(y = PlayerDimens.LyricsSyncDrop))
         ) {
             SyncButton(onClick = { isBrowsing = false })
@@ -288,6 +295,24 @@ private fun SyncButton(onClick: () -> Unit) {
     }
 }
 
+// A line on the screen, the one of the main voice and the ones of the background sung over it, by their places in the lyrics
+private class LyricRow(val main: Int, val background: MutableList<Int> = mutableListOf())
+
+// Puts each line of the background under the line of the main voice that started before it, or under the first one when it comes first
+private fun rowsOf(lines: List<LyricLine>): List<LyricRow> {
+    val rows = mutableListOf<LyricRow>()
+    val early = mutableListOf<Int>()
+    lines.forEachIndexed { index, line ->
+        if (line.isBackground) {
+            (rows.lastOrNull()?.background ?: early).add(index)
+        } else {
+            rows.add(LyricRow(index, early.toMutableList()))
+            early.clear()
+        }
+    }
+    return rows.ifEmpty { early.map { LyricRow(it) } }
+}
+
 // How the lines are laid out, from the lyrics options
 private class LineStyle(
     alignment: LyricsAlignment,
@@ -298,6 +323,11 @@ private class LineStyle(
         LyricsAlignment.Start -> Alignment.Start
         LyricsAlignment.Center -> Alignment.CenterHorizontally
         LyricsAlignment.End -> Alignment.End
+    }
+    val bottom: Alignment = when (alignment) {
+        LyricsAlignment.Start -> Alignment.BottomStart
+        LyricsAlignment.Center -> Alignment.BottomCenter
+        LyricsAlignment.End -> Alignment.BottomEnd
     }
     val textAlign: TextAlign = when (alignment) {
         LyricsAlignment.Start -> TextAlign.Start
@@ -321,6 +351,7 @@ private fun LyricLineItem(
     words: List<LyricWord>,
     positionMs: () -> Long,
     translation: String?,
+    background: List<Pair<LyricLine, String?>>,
     isCurrent: Boolean,
     isSynced: Boolean,
     distanceFromActive: Int,
@@ -411,45 +442,71 @@ private fun LyricLineItem(
             )
         )
 
-        if (translation != null) {
-            val translationColor = lineColor.copy(alpha = lineColor.alpha * PlayerDimens.TranslationAlpha)
-            val density = LocalDensity.current
-            Spacer(Modifier.height(PlayerDimens.TranslationGap))
+        if (translation != null) LyricTranslation(translation, lineColor, shadow, isLandscape, style)
 
-            // The mark goes inside the text, so it stays beside the first word when the translation takes more than one line
+        // What the background voice sings stays under the line, smaller and fainter, and lights with it
+        background.forEach { (voice, voiceTranslation) ->
+            val voiceColor = lineColor.copy(alpha = lineColor.alpha * PlayerDimens.BackgroundVoiceAlpha)
+            Spacer(Modifier.height(PlayerDimens.BackgroundVoiceGap))
             Text(
-                text = buildAnnotatedString {
-                    appendInlineContent(TranslationMark)
-                    append("[$translation]")
+                text = if (isCurrent && isSynced && style.wordByWord && voice.words.isNotEmpty()) {
+                    karaokeText(voice.words, positionMs, voiceColor)
+                } else {
+                    AnnotatedString(voice.text)
                 },
-                inlineContent = mapOf(
-                    TranslationMark to InlineTextContent(
-                        Placeholder(
-                            width = with(density) { (PlayerDimens.TranslationIcon + PlayerDimens.TranslationIconGap).toSp() },
-                            height = with(density) { PlayerDimens.TranslationIcon.toSp() },
-                            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-                        )
-                    ) {
-                        Icon(
-                            imageVector = WavvyIcons.Translate,
-                            contentDescription = null,
-                            tint = translationColor,
-                            modifier = Modifier
-                                .padding(end = PlayerDimens.TranslationIconGap)
-                                .size(PlayerDimens.TranslationIcon)
-                        )
-                    }
-                ),
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = (if (isLandscape) PlayerDimens.TranslationSizeLandscape else PlayerDimens.TranslationSize) * style.sizeScale,
-                    lineHeight = (if (isLandscape) PlayerDimens.TranslationLineHeightLandscape else PlayerDimens.TranslationLineHeight) * style.sizeScale,
+                    fontSize = (if (isLandscape) PlayerDimens.BackgroundVoiceSizeLandscape else PlayerDimens.BackgroundVoiceSize) * style.sizeScale,
+                    lineHeight = (if (isLandscape) PlayerDimens.BackgroundVoiceLineHeightLandscape else PlayerDimens.BackgroundVoiceLineHeight) * style.sizeScale,
+                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                     textAlign = style.textAlign,
-                    color = translationColor,
+                    color = voiceColor,
                     shadow = shadow
                 )
             )
+            if (voiceTranslation != null) LyricTranslation(voiceTranslation, voiceColor, shadow, isLandscape, style)
         }
     }
+}
+
+// The translation of a line under it, with its mark before the first word
+@Composable
+private fun LyricTranslation(translation: String, textColor: Color, shadow: Shadow, isLandscape: Boolean, style: LineStyle) {
+    val translationColor = textColor.copy(alpha = textColor.alpha * PlayerDimens.TranslationAlpha)
+    val density = LocalDensity.current
+    Spacer(Modifier.height(PlayerDimens.TranslationGap))
+
+    // The mark goes inside the text, so it stays beside the first word when the translation takes more than one line
+    Text(
+        text = buildAnnotatedString {
+            appendInlineContent(TranslationMark)
+            append("[$translation]")
+        },
+        inlineContent = mapOf(
+            TranslationMark to InlineTextContent(
+                Placeholder(
+                    width = with(density) { (PlayerDimens.TranslationIcon + PlayerDimens.TranslationIconGap).toSp() },
+                    height = with(density) { PlayerDimens.TranslationIcon.toSp() },
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
+                )
+            ) {
+                Icon(
+                    imageVector = WavvyIcons.Translate,
+                    contentDescription = null,
+                    tint = translationColor,
+                    modifier = Modifier
+                        .padding(end = PlayerDimens.TranslationIconGap)
+                        .size(PlayerDimens.TranslationIcon)
+                )
+            }
+        ),
+        style = MaterialTheme.typography.bodyMedium.copy(
+            fontSize = (if (isLandscape) PlayerDimens.TranslationSizeLandscape else PlayerDimens.TranslationSize) * style.sizeScale,
+            lineHeight = (if (isLandscape) PlayerDimens.TranslationLineHeightLandscape else PlayerDimens.TranslationLineHeight) * style.sizeScale,
+            textAlign = style.textAlign,
+            color = translationColor,
+            shadow = shadow
+        )
+    )
 }
 
 // The sung line word by word, the words already sung are bright, the one being sung brightens as it goes and the next ones wait faint

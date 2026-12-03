@@ -35,11 +35,12 @@ class LyricWord(
     val endMs: Long
 )
 
-// One line of lyrics, with the moment it is sung when the lyrics are timed, and its words when they are timed one by one
+// One line of lyrics, with its moment when timed, its words when timed one by one, and whether the background voice sings it
 class LyricLine(
     val timeMs: Long,
     val text: String,
-    val words: List<LyricWord> = emptyList()
+    val words: List<LyricWord> = emptyList(),
+    val isBackground: Boolean = false
 )
 
 // Lyrics of a song, timed when every line has its moment, with the song the source says they belong to when it says
@@ -79,6 +80,8 @@ object LyricsRepository {
 
     // Marks of the extended format, the time of a word and the voice that sings a line
     private val wordStamp = Regex("""<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>""")
+    private val wordTime = Regex("""<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>""")
+    private val backgroundTag = Regex("""^\[bg:\s*(.*)]$""")
     private val voiceTag = Regex("""^\s*v\d+:\s*""")
     private val spaces = Regex("""\s+""")
     private const val MillisPerSecond = 1000L
@@ -262,6 +265,7 @@ object LyricsRepository {
     // Timed lyrics in the LRC format, the marks of each word of the extended format left out, or plain lines one after the other
     internal fun parseText(text: String): SongLyrics {
         val timed = text.lines().flatMap { line ->
+            backgroundTag.matchEntire(line.trim())?.let { return@flatMap listOfNotNull(backgroundLineOf(it.groupValues[1])) }
             val stamps = timestamp.findAll(line).toList()
             if (stamps.isEmpty()) return@flatMap emptyList()
             val words = line.substring(stamps.last().range.last + 1).replace(wordStamp, "").replace(voiceTag, "").replace(spaces, " ").trim()
@@ -272,6 +276,13 @@ object LyricsRepository {
 
         val plain = text.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapIndexed { index, line -> LyricLine(index.toLong(), line) }
         return SongLyrics(plain, isSynced = false)
+    }
+
+    // A line of the background voice of the extended format, timed by its first word, which it comes without a stamp of its own
+    private fun backgroundLineOf(content: String): LyricLine? {
+        val first = wordTime.find(content) ?: return null
+        val words = content.replace(wordStamp, "").replace(spaces, " ").trim()
+        return words.takeIf { it.isNotEmpty() }?.let { LyricLine(timeOf(first), it, isBackground = true) }
     }
 
     // Milliseconds of a timestamp, two digit fractions are hundredths and three digit ones are thousandths

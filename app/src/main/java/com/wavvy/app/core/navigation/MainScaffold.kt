@@ -144,7 +144,6 @@ import com.wavvy.app.features.settings.ui.UpdatesSection
 import com.wavvy.app.features.settings.ui.UpdatesSettingsScreen
 import com.wavvy.app.features.updates.data.UpdateState
 import com.wavvy.app.features.updates.data.Updates
-import com.wavvy.app.core.designsystem.components.ConfirmDialog
 
 // Height of the bar of the tabs under the content, which the keyboard covers, so a screen that makes room for the keyboard does not count the bar twice
 val LocalNavBarInset = compositionLocalOf { PlayerDimens.None }

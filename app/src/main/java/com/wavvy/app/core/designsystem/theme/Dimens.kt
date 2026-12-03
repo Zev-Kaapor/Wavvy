@@ -22,7 +22,6 @@ data class Dimens(
     val spaceMedium: Dp = 12.dp,
     val spaceLarge: Dp = 16.dp,
     val spaceExtraLarge: Dp = 24.dp,
-    val spaceHuge: Dp = 32.dp,
     // Thin line around bars and cards
     val hairline: Dp = 0.5.dp,
     // Height of the pill buttons

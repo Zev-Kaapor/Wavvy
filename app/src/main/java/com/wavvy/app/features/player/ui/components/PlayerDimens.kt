@@ -372,6 +372,15 @@ object PlayerDimens {
     val LyricsSyncGap = 6.dp
     val LyricsSyncIcon = 14.dp
     const val LyricsSyncAlpha = 0.55f
+    const val LyricsSyncExitMillis = 120
+
+    // The background voice under its line, smaller and fainter than the line, standing and lying
+    val BackgroundVoiceGap = 4.dp
+    val BackgroundVoiceSize = 14.sp
+    val BackgroundVoiceSizeLandscape = 13.sp
+    val BackgroundVoiceLineHeight = 18.sp
+    val BackgroundVoiceLineHeightLandscape = 17.sp
+    const val BackgroundVoiceAlpha = 0.8f
 
     // Lines of the lyrics, their sizes timed and plain, standing and lying, and their room
     val LyricSize = 20.sp
@@ -417,14 +426,11 @@ object PlayerDimens {
     const val LyricSmallScale = 0.85f
     const val LyricLargeScale = 1.15f
 
-    // Panel of the lyrics options, its side room, the space between its sections and rows, and the reorder buttons
-    val OptionsColumnsGap = 32.dp
-    val OptionsSide = 20.dp
+    // Panel of the lyrics options, the space between its sections and rows, and the reorder buttons
     val OptionsSectionGap = 20.dp
     val OptionsRowGap = 8.dp
     const val OptionsSelectedAlpha = 0.16f
     val OptionsTitleGap = 4.dp
-    val OptionsRowHeight = 56.dp
     val OptionsMoveButton = 40.dp
     val OptionsBottom = 12.dp
 
@@ -432,7 +438,6 @@ object PlayerDimens {
     const val QueueSettleMillis = 120L
 
     // Manual search of the lyrics, the card of each result, how many lines of the song it shows, and its spinner
-    val SearchResultCorner = 16.dp
     val SearchResultPadding = 16.dp
     val SearchSpinner = 32.dp
 

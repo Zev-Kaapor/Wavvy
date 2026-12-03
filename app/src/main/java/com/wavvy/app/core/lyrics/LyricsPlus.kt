@@ -98,7 +98,7 @@ internal object LyricsPlus {
             } else {
                 line.text("text")?.trim()?.takeIf { it.isNotEmpty() && (main.isNotEmpty() || background.isEmpty()) }?.let { LyricLine(start, it) }
             }
-            val backgroundLine = background.takeIf { isWordTimed && it.isNotEmpty() }?.let(::wordsLine)
+            val backgroundLine = background.takeIf { isWordTimed && it.isNotEmpty() }?.let(::wordsLine)?.let { LyricLine(it.timeMs, it.text, it.words, isBackground = true) }
             listOfNotNull(mainLine, backgroundLine)
         }.orEmpty()
 

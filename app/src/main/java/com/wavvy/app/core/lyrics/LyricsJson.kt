@@ -19,6 +19,7 @@ internal fun SongLyrics.toJson(): String =
                             .put("t", line.timeMs)
                             .put("x", line.text)
                             .apply {
+                                if (line.isBackground) put("b", true)
                                 if (line.words.isNotEmpty()) {
                                     put(
                                         "w",
@@ -48,7 +49,7 @@ internal fun songLyricsFromJson(text: String): SongLyrics? = runCatching {
                 LyricWord(word.getString("x"), word.getLong("s"), word.getLong("e"))
             }
         }.orEmpty()
-        LyricLine(line.getLong("t"), line.getString("x"), words)
+        LyricLine(line.getLong("t"), line.getString("x"), words, line.optBoolean("b"))
     }
 
     SongLyrics(

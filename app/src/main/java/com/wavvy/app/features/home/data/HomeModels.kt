@@ -60,7 +60,9 @@ data class HomeSection(
     val label: String?,
     val thumbnailUrl: String?,
     val link: HomeLink?,
-    val items: List<HomeItem>
+    val items: List<HomeItem>,
+    // True for a shelf of songs in rows, as the quick picks of YouTube Music come
+    val isSongRows: Boolean = false
 )
 
 // Filter of the top of the Home, YouTube Music sends them already in the language of the request

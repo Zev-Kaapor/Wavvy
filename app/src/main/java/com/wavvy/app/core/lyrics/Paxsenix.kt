@@ -7,7 +7,9 @@ import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 // JSON parsing
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -19,6 +21,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 // Math
 import kotlin.math.abs
+
+// Names of the background voice in a line of the content array
+private const val BackgroundKey = "background"
+private const val BackgroundTextKey = "backgroundText"
 
 // Lyrics of Apple Music through the Paxsenix API, the song is found in the catalog of Apple Music first, adapted from Metrolist (GPL-3.0)
 internal object Paxsenix {
@@ -117,17 +123,23 @@ internal object Paxsenix {
             return SongLyrics(plain.mapIndexed { index, text -> LyricLine(index.toLong(), text) }, isSynced = false)
         }
 
-        val lines = content.mapNotNull { line ->
+        val lines = content.flatMap { line ->
             val words = line.words()
             val text = words.joinToString(" ") { it.text }
-            text.takeIf { it.isNotBlank() }?.let { LyricLine(line["timestamp"]?.jsonPrimitive?.longOrNull ?: 0L, it, words) }
+            val isBackground = line[BackgroundKey]?.jsonPrimitive?.booleanOrNull == true
+            val main = text.takeIf { it.isNotBlank() }?.let { LyricLine(line["timestamp"]?.jsonPrimitive?.longOrNull ?: 0L, it, words, isBackground) }
+
+            // What the background voice sings over the line comes beside its words
+            val behind = line.words(BackgroundTextKey)
+            val background = behind.takeIf { it.isNotEmpty() }?.let { sung -> LyricLine(sung.first().startMs, sung.joinToString(" ") { it.text }, sung, isBackground = true) }
+            listOfNotNull(main, background)
         }
         return SongLyrics(lines.sortedBy { it.timeMs }, isSynced = true)
     }
 
-    // Timed words of a line of the content array
-    private fun JsonObject.words(): List<LyricWord> =
-        this["text"]?.jsonArray?.mapNotNull { element ->
+    // Timed words of a line of the content array, the ones of the main voice or of the background
+    private fun JsonObject.words(key: String = "text"): List<LyricWord> =
+        (this[key] as? JsonArray)?.mapNotNull { element ->
             val word = element.jsonObject
             val text = word.text("text")?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             LyricWord(text, word["timestamp"]?.jsonPrimitive?.longOrNull ?: 0L, word["endtime"]?.jsonPrimitive?.longOrNull ?: 0L)

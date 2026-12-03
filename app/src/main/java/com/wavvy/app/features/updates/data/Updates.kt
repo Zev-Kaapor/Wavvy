@@ -70,7 +70,6 @@ object Updates {
         if (isAsked) mutableState.value = UpdateState.Checking
 
         job = scope.launch {
-            SettingsStore(app).setLastUpdateCheck(System.currentTimeMillis())
             UpdateRepository.latest(Build.SUPPORTED_ABIS.toList())
                 .onSuccess { info ->
                     if (UpdateRepository.isNewer(info.version, installedVersion(app))) {

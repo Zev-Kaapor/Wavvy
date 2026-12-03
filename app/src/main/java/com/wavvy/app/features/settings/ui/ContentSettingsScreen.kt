@@ -69,6 +69,15 @@ fun ContentSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val countryChoices = listOf(SortChoice(deviceCountry, settings.country == null) { scope.launch { store.setCountry(null) } }) +
         countries.map { (code, name) -> SortChoice(name, code == settings.country) { scope.launch { store.setCountry(code) } } }
 
+    // Where the quick picks of the Home come from
+    val picksTitle = stringResource(R.string.home_quick_picks)
+    val picksHistory = stringResource(R.string.settings_content_picks_history)
+    val picksYouTube = stringResource(R.string.settings_content_picks_youtube)
+    val picksChoices = listOf(
+        SortChoice(picksYouTube, settings.quickPicksFromYouTube, isDefault = true) { scope.launch { store.setQuickPicksFromYouTube(true) } },
+        SortChoice(picksHistory, !settings.quickPicksFromYouTube) { scope.launch { store.setQuickPicksFromYouTube(false) } }
+    )
+
     if (isSettingProxy) {
         ProxyDialog(
             initial = proxy,
@@ -96,6 +105,12 @@ fun ContentSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
 
         SettingsGroup(title = stringResource(R.string.settings_group_lists)) {
+            SettingsChoiceRow(
+                title = picksTitle,
+                value = if (settings.quickPicksFromYouTube) picksYouTube else picksHistory,
+                onClick = { OverlaySheet.show { SortChoiceSheet(title = picksTitle, choices = picksChoices, onDismiss = OverlaySheet::dismiss) } }
+            )
+            SettingsDivider()
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_content_videos),
                 subtitle = stringResource(R.string.settings_content_videos_subtitle),

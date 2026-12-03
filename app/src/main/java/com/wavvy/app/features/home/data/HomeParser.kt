@@ -144,7 +144,8 @@ object HomeParser {
             link = more?.stringAt("browseId")?.let { browseId ->
                 HomeLink(browseId = browseId, params = more.stringAt("params"), isArtist = pageTypeOf(more) == PageArtist)
             },
-            items = items
+            items = items,
+            isSongRows = contents.all { it.has("musicResponsiveListItemRenderer") }
         )
     }
 
