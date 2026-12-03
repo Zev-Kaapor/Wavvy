@@ -65,6 +65,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 // Project resources
+import com.wavvy.app.features.library.ui.FailedDownloadsDialog
+import com.wavvy.app.core.download.Downloads
 import com.wavvy.app.core.backup.BackupInbox
 import com.wavvy.app.core.designsystem.components.ConfirmDialog
 import com.wavvy.app.core.designsystem.components.Toasts
@@ -218,6 +220,10 @@ fun MainScaffold(
             onDismiss = { driveScope.launch { driveStore.setOffered(true) } }
         )
     }
+
+    // The songs a run of downloads could not bring are told once it ends, each one to be tried again or taken out
+    val failedDownloads by Downloads.failedRun.collectAsState()
+    if (failedDownloads.isNotEmpty()) FailedDownloadsDialog(failedDownloads)
 
     // The login with Discord ends here when the browser brings the user back, wherever the user was
     val discordLink by DiscordAuth.callback.collectAsState()

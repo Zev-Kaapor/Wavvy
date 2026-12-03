@@ -235,16 +235,22 @@ fun CollectionScreen(
         filters.apply(state.shown) { id -> downloads[id]?.phase == DownloadPhase.Completed }
     }
     val songIds = state.tracks.map { it.id }
-    val doneCount = songIds.count { downloads[it]?.phase == DownloadPhase.Completed }
-    val runningCount = songIds.count { downloads[it]?.phase == DownloadPhase.Queued || downloads[it]?.phase == DownloadPhase.Downloading }
-    val pausedCount = songIds.count { downloads[it]?.phase == DownloadPhase.Paused }
-    val isAllDone = songIds.isNotEmpty() && doneCount == songIds.size
+
+    // The songs asked from this page count even before its list loads them, so a long playlist opened again shows its download
+    val downloadIds = remember(songIds, downloads) {
+        val asked = downloads.values.filter { it.folderId?.removePrefix("VL") == viewModel.id.removePrefix("VL") && it.phase != DownloadPhase.Failed }
+        (songIds + asked.map { it.id }).distinct()
+    }
+    val doneCount = downloadIds.count { downloads[it]?.phase == DownloadPhase.Completed }
+    val runningCount = downloadIds.count { downloads[it]?.phase == DownloadPhase.Queued || downloads[it]?.phase == DownloadPhase.Downloading }
+    val pausedCount = downloadIds.count { downloads[it]?.phase == DownloadPhase.Paused }
+    val isAllDone = songIds.isNotEmpty() && doneCount == downloadIds.size
 
     // A page with songs that are downloaded keeps its cover too, so the page opens whole without the internet
     LaunchedEffect(page?.thumbnailUrl, doneCount > 0) {
         if (doneCount > 0) DownloadArt.ensure(context, page?.thumbnailUrl)
     }
-    val downloadProgress = if ((runningCount > 0 || pausedCount > 0) && songIds.isNotEmpty()) doneCount.toFloat() / songIds.size else null
+    val downloadProgress = if ((runningCount > 0 || pausedCount > 0) && downloadIds.isNotEmpty()) doneCount.toFloat() / downloadIds.size else null
     val startDownload = {
         val folder = state.page?.let { DownloadFolder(viewModel.id, it.title, it.thumbnailUrl) }
         viewModel.withAllTracks { songs -> Downloads.enqueueAll(context, songs.mapNotNull { it.toPlayableTrack() }, folder) }

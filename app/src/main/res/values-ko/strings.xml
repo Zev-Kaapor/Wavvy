@@ -76,6 +76,7 @@
     <string name="lyrics_translate">가사 번역</string>
     <string name="lyrics_options">가사 옵션</string>
     <string name="lyrics_title">가사</string>
+    <string name="lyrics_sync_back">가사 동기화</string>
     <string name="lyrics_section_translation">번역</string>
     <string name="lyrics_translate_language">번역할 언어</string>
     <string name="lyrics_language_device">기기 언어 (%1$s)</string>
@@ -727,6 +728,11 @@
     <string name="download_paused_resume">다운로드가 일시중지되었습니다. 계속하려면 탭하세요.</string>
     <string name="download_notification_title">%2$d개 중 %1$d개 다운로드 중</string>
     <string name="download_notification_paused">다운로드가 일시중지됨, %2$d개 중 %1$d개</string>
+    <string name="download_failed_title">다운로드되지 않은 노래</string>
+    <string name="download_failed_text">다운로드되지 않은 노래: %1$d. 사용하지 못할 수도 있습니다.</string>
+    <string name="download_failed_repeat">반복하다</string>
+    <string name="download_song_remove_title">노래를 삭제하시겠습니까?</string>
+    <string name="download_song_remove_playlist_text">%1$s번 노래가 재생목록과 이 기기에서 삭제됩니다.</string>
     <string name="library_downloads_retry">다시 시도</string>
     <plurals name="library_downloads_failed">
         <item quantity="other">다운로드 %d건 실패</item>

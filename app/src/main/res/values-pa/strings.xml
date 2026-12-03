@@ -76,6 +76,7 @@
     <string name="lyrics_translate">ਬੋਲਾਂ ਦਾ ਅਨੁਵਾਦ ਕਰੋ</string>
     <string name="lyrics_options">ਬੋਲਾਂ ਦੇ ਵਿਕਲਪ</string>
     <string name="lyrics_title">ਬੋਲ</string>
+    <string name="lyrics_sync_back">ਬੋਲਾਂ ਨੂੰ ਸਿੰਕ ਕਰੋ</string>
     <string name="lyrics_section_translation">ਅਨੁਵਾਦ</string>
     <string name="lyrics_translate_language">ਇਸ ਵਿੱਚ ਅਨੁਵਾਦ ਕਰੋ</string>
     <string name="lyrics_language_device">ਡਿਵਾਈਸ ਦੀ ਭਾਸ਼ਾ (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">ਡਾਊਨਲੋਡ ਰੋਕਿਆ ਗਿਆ, ਜਾਰੀ ਰੱਖਣ ਲਈ ਟੈਪ ਕਰੋ</string>
     <string name="download_notification_title">%2$d ਵਿੱਚੋਂ %1$d ਨੂੰ ਡਾਊਨਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ</string>
     <string name="download_notification_paused">ਡਾਊਨਲੋਡ ਰੋਕਿਆ ਗਿਆ, %2$d ਵਿੱਚੋਂ %1$d</string>
+    <string name="download_failed_title">ਗੀਤ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕੀਤੇ ਗਏ</string>
+    <string name="download_failed_text">ਗੀਤ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕੀਤੇ ਗਏ: %1$d. ਉਹ ਅਣਉਪਲਬਧ ਹੋ ਸਕਦੇ ਹਨ।</string>
+    <string name="download_failed_repeat">ਦੁਹਰਾਓ</string>
+    <string name="download_song_remove_title">ਕੀ ਗੀਤ ਨੂੰ ਹਟਾਉਣਾ ਹੈ?</string>
+    <string name="download_song_remove_playlist_text">ਗੀਤ %1$s ਨੂੰ ਤੁਹਾਡੀ ਪਲੇਲਿਸਟ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਹਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ।</string>
     <string name="library_downloads_retry">ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d ਡਾਊਨਲੋਡ ਅਸਫਲ ਰਿਹਾ</item>

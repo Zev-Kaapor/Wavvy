@@ -84,6 +84,7 @@
     <string name="lyrics_translate">ترجمة الكلمات</string>
     <string name="lyrics_options">خيارات الكلمات</string>
     <string name="lyrics_title">الكلمات</string>
+    <string name="lyrics_sync_back">مزامنة الكلمات</string>
     <string name="lyrics_section_translation">الترجمة</string>
     <string name="lyrics_translate_language">الترجمة إلى</string>
     <string name="lyrics_language_device">لغة الجهاز (%1$s)</string>
@@ -795,6 +796,11 @@
     <string name="download_paused_resume">تم إيقاف التنزيل مؤقتًا، انقر للمتابعة</string>
     <string name="download_notification_title">تحميل %1$d من %2$d</string>
     <string name="download_notification_paused">تم إيقاف التنزيل مؤقتًا، %1$d من %2$d</string>
+    <string name="download_failed_title">لم يتم تنزيل الأغاني</string>
+    <string name="download_failed_text">الأغاني التي لم يتم تنزيلها: %1$d. قد تكون غير متوفرة.</string>
+    <string name="download_failed_repeat">يكرر</string>
+    <string name="download_song_remove_title">هل تريد إزالة الأغنية؟</string>
+    <string name="download_song_remove_playlist_text">ستتم إزالة الأغنية %1$s من قائمة التشغيل الخاصة بك ومن هذا الجهاز.</string>
     <string name="library_downloads_retry">حاول مرة أخرى</string>
     <plurals name="library_downloads_failed">
         <item quantity="zero">فشل %d تنزيل</item>

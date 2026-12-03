@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Tradu versurile</string>
     <string name="lyrics_options">Opțiuni pentru versuri</string>
     <string name="lyrics_title">Versuri</string>
+    <string name="lyrics_sync_back">Sincronizați versurile</string>
     <string name="lyrics_section_translation">Traducere</string>
     <string name="lyrics_translate_language">Tradu în</string>
     <string name="lyrics_language_device">Limba dispozitivului (%1$s)</string>
@@ -751,6 +752,11 @@
     <string name="download_paused_resume">Descărcarea a fost întreruptă, atingeți pentru a continua</string>
     <string name="download_notification_title">Se descarcă %1$d din %2$d</string>
     <string name="download_notification_paused">Descărcarea întreruptă, %1$d din %2$d</string>
+    <string name="download_failed_title">Melodii nu au fost descărcate</string>
+    <string name="download_failed_text">Melodii nedescărcate: %1$d. Este posibil să nu fie disponibile.</string>
+    <string name="download_failed_repeat">Repeta</string>
+    <string name="download_song_remove_title">Eliminați melodia?</string>
+    <string name="download_song_remove_playlist_text">Cântecul %1$s ​​va fi eliminat din lista dvs. de redare și de pe acest dispozitiv.</string>
     <string name="library_downloads_retry">Încearcă din nou</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d descărcare a eșuat</item>

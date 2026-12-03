@@ -80,6 +80,7 @@
     <string name="lyrics_translate">बोल का अनुवाद करें</string>
     <string name="lyrics_options">बोल के विकल्प</string>
     <string name="lyrics_title">बोल</string>
+    <string name="lyrics_sync_back">गीत सिंक करें</string>
     <string name="lyrics_section_translation">अनुवाद</string>
     <string name="lyrics_translate_language">इस भाषा में अनुवाद</string>
     <string name="lyrics_language_device">डिवाइस की भाषा (%1$s)</string>
@@ -743,6 +744,11 @@
     <string name="download_paused_resume">डाउनलोड रुका हुआ है, जारी रखने के लिए टैप करें</string>
     <string name="download_notification_title">%2$d में से %1$d डाउनलोड हो रहा है</string>
     <string name="download_notification_paused">डाउनलोड रोका गया, %2$d में से %1$d</string>
+    <string name="download_failed_title">गाने डाउनलोड नहीं हुए</string>
+    <string name="download_failed_text">गाने डाउनलोड नहीं हुए: %1$d. वे अनुपलब्ध हो सकते हैं।</string>
+    <string name="download_failed_repeat">दोहराना</string>
+    <string name="download_song_remove_title">गाना हटाएँ?</string>
+    <string name="download_song_remove_playlist_text">गाना %1$s आपकी प्लेलिस्ट और इस डिवाइस से हटा दिया जाएगा।</string>
     <string name="library_downloads_retry">फिर कोशिश करें</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d डाउनलोड विफल हुआ</item>

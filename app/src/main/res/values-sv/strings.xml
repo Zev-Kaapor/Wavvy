@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Översätt texten</string>
     <string name="lyrics_options">Alternativ för texten</string>
     <string name="lyrics_title">Text</string>
+    <string name="lyrics_sync_back">Synkronisera texter</string>
     <string name="lyrics_section_translation">Översättning</string>
     <string name="lyrics_translate_language">Översätt till</string>
     <string name="lyrics_language_device">Enhetens språk (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">Nedladdningen pausad, tryck för att fortsätta</string>
     <string name="download_notification_title">Laddar ner %1$d av %2$d</string>
     <string name="download_notification_paused">Nedladdningen pausad, %1$d av %2$d</string>
+    <string name="download_failed_title">Låtar har inte laddats ner</string>
+    <string name="download_failed_text">Låtar som inte laddats ner: %1$d. De kanske inte är tillgängliga.</string>
+    <string name="download_failed_repeat">Upprepa</string>
+    <string name="download_song_remove_title">Ta bort låten?</string>
+    <string name="download_song_remove_playlist_text">Låten %1$s kommer att tas bort från din spellista och från den här enheten.</string>
     <string name="library_downloads_retry">Försök igen</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d nedladdning misslyckades</item>

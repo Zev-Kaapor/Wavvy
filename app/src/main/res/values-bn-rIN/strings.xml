@@ -84,6 +84,7 @@
     <string name="lyrics_translate">গানের কথা অনুবাদ করুন</string>
     <string name="lyrics_options">গানের কথার বিকল্প</string>
     <string name="lyrics_title">গানের কথা</string>
+    <string name="lyrics_sync_back">গানের কথা সিঙ্ক করুন</string>
     <string name="lyrics_section_translation">অনুবাদ</string>
     <string name="lyrics_translate_language">অনুবাদের ভাষা</string>
     <string name="lyrics_language_device">ডিভাইসের ভাষা (%1$s)</string>
@@ -747,6 +748,11 @@
     <string name="download_paused_resume">ডাউনলোড বিরাম দেওয়া হয়েছে, চালিয়ে যেতে আলতো চাপুন</string>
     <string name="download_notification_title">%2$dটির মধ্যে %1$dটি ডাউনলোড হচ্ছে</string>
     <string name="download_notification_paused">ডাউনলোড পজ করা হয়েছে, %2$dটির মধ্যে %1$dটি৷</string>
+    <string name="download_failed_title">গান ডাউনলোড করা হয়নি</string>
+    <string name="download_failed_text">গানগুলি ডাউনলোড করা হয়নি: %1$d. সেগুলি অনুপলব্ধ হতে পারে৷</string>
+    <string name="download_failed_repeat">পুনরাবৃত্তি করুন</string>
+    <string name="download_song_remove_title">গানটি সরান?</string>
+    <string name="download_song_remove_playlist_text">গান %1$s আপনার প্লেলিস্ট থেকে এবং এই ডিভাইস থেকে সরানো হবে।</string>
     <string name="library_downloads_retry">আবার চেষ্টা করুন</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%dটি ডাউনলোড ব্যর্থ হয়েছে</item>

@@ -84,6 +84,7 @@
     <string name="lyrics_translate">Tõlgi laulusõnad</string>
     <string name="lyrics_options">Laulusõnade valikud</string>
     <string name="lyrics_title">Laulusõnad</string>
+    <string name="lyrics_sync_back">Sünkrooni laulusõnad</string>
     <string name="lyrics_section_translation">Tõlge</string>
     <string name="lyrics_translate_language">Tõlke keel</string>
     <string name="lyrics_language_device">Seadme keel (%1$s)</string>
@@ -747,6 +748,11 @@
     <string name="download_paused_resume">Allalaadimine on peatatud, puudutage jätkamiseks</string>
     <string name="download_notification_title">Allalaadimine %1$d/%2$d</string>
     <string name="download_notification_paused">Allalaadimine peatatud, %1$d/%2$d</string>
+    <string name="download_failed_title">Laulud pole alla laaditud</string>
+    <string name="download_failed_text">Allalaadimata laulud: %1$d. Need ei pruugi olla saadaval.</string>
+    <string name="download_failed_repeat">Korda</string>
+    <string name="download_song_remove_title">Kas eemaldada laul?</string>
+    <string name="download_song_remove_playlist_text">Lugu %1$s eemaldatakse teie esitusloendist ja sellest seadmest.</string>
     <string name="library_downloads_retry">Proovi uuesti</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d allalaadimine ebaõnnestus</item>

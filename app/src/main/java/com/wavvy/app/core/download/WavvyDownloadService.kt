@@ -38,7 +38,7 @@ class WavvyDownloadService : DownloadService(
             resources.getQuantityString(R.plurals.download_notification_songs, downloads.size, downloads.size)
         }
 
-        return Downloads.notificationHelper(this).buildProgressNotification(this, R.drawable.ic_notification, null, message, downloads, notMetRequirements)
+        return Downloads.notificationHelper(this).buildProgressNotification(this, R.drawable.ic_notification, Downloads.opensRun(this), message, downloads, notMetRequirements)
     }
 
     private companion object {

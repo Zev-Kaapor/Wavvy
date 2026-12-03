@@ -84,6 +84,7 @@
     <string name="lyrics_translate">Vertaal liedtekste</string>
     <string name="lyrics_options">Liedtekste-opsies</string>
     <string name="lyrics_title">Liedtekste</string>
+    <string name="lyrics_sync_back">Sinkroniseer lirieke</string>
     <string name="lyrics_section_translation">Vertaling</string>
     <string name="lyrics_translate_language">Vertaal na</string>
     <string name="lyrics_language_device">Taal van die toestel (%1$s)</string>
@@ -747,6 +748,11 @@
     <string name="download_paused_resume">Aflaai is onderbreek, tik om voort te gaan</string>
     <string name="download_notification_title">Laai tans %1$d van %2$d af</string>
     <string name="download_notification_paused">Aflaai onderbreek, %1$d van %2$d</string>
+    <string name="download_failed_title">Liedjies nie afgelaai nie</string>
+    <string name="download_failed_text">Liedjies wat nie afgelaai is nie: %1$d. Hulle is dalk onbeskikbaar.</string>
+    <string name="download_failed_repeat">Herhaal</string>
+    <string name="download_song_remove_title">Verwyder die liedjie?</string>
+    <string name="download_song_remove_playlist_text">Die liedjie %1$s sal van jou snitlys en van hierdie toestel verwyder word.</string>
     <string name="library_downloads_retry">Probeer weer</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d aflaai het misluk</item>

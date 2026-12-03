@@ -75,7 +75,7 @@
 Wavvy grew one small piece at a time, with every screen reviewed and polished before the next one began, and an earlier version of the app as the base of its design. Version 1.0.0 is where it all comes together, the first complete release.
 
 <details>
-<summary><b>📅 Progress by version</b> • every step, from the first version to 1.1.1</summary>
+<summary><b>📅 Progress by version</b> • every step, from the first version to 1.1.2</summary>
 
 <br>
 
@@ -117,6 +117,7 @@ Wavvy grew one small piece at a time, with every screen reviewed and polished be
 | **Version 1.0.1:** two fixes, the mini player now comes up from a little below its place while it fades in, the closing pull in reverse, and the picture on top of the page of an artist no longer grows taller than the screen lying down | ✅ Done, version 1.0.1 |
 | **Version 1.1.0:** the downloads of a playlist can be paused, the song can fade out when it is paused and the count of a playlist follows what is saved to it<br><br>**New**<br>• Pause the downloads of a playlist or an album and let them go on later, with nothing lost and a pause in the middle of the progress of the button<br>• A crossfade when pausing, which fades the song out for as long as the crossfade lasts until the player is paused, chosen in the settings of the crossfade<br><br>**Fixed**<br>• The number of songs of a playlist changes at once when a song is saved to it or taken out, in the sheet of saving | ✅ Done, version 1.1.0 |
 | **Version 1.1.1:** the pause shows at the tap and the notification of the downloads tells how far they are<br><br>**New**<br>• The notification of the downloads says how many songs are done of all of them, with the bar and the percent, and another one says when they are paused<br>• The permission of the notifications is also asked when a download starts, as it is when a song plays<br><br>**Fixed**<br>• With the crossfade on pause, the buttons say it is paused as soon as it is asked, and not when the fade ends | ✅ Done, version 1.1.1 |
+| **Version 1.1.2:** long playlists download without freezing the app, the songs that cannot be downloaded are skipped and the synced lyrics stay where you drag them<br><br>**New**<br>• The songs that could not be downloaded are listed at the end, to be tried again with their progress or taken out of your playlist after a question<br>• A tap on the notification of the downloads opens the playlist, the album or the podcast that is coming<br>• A button that follows the song again after the synced lyrics are dragged<br><br>**Fixed**<br>• Downloading, pausing and removing a playlist of hundreds of songs no longer freezes the app<br>• A song that cannot be downloaded no longer holds the queue, a loss of the internet is not taken as its fault and the queue goes on when the app is opened again<br>• A playlist opened again shows how far its download is<br>• A link of a playlist closes the open player to show the page | ✅ Done, version 1.1.2 |
 
 </details>
 
@@ -211,6 +212,7 @@ Nothing is being built right now, everything that was planned is already in the 
 - Word by word, synchronized and plain lyrics from seven sources, asked together: the first answer shows at once and a better kind takes its place
 - **Translation** of the lyrics into the languages of the app, shown under each line
 - Options for the mode, the alignment, the size of the text and the word by word, and the sources can be turned off and put in the order you prefer
+- Drag the synced lyrics to read ahead or back, and a button follows the song again
 - A search by hand, with every result of every source and the line that is sung now
 - The lyrics you pick by hand are kept for the song
 
@@ -237,9 +239,10 @@ Nothing is being built right now, everything that was planned is already in the 
 
 #### ⬇️ Downloads and offline
 - Songs, episodes, playlists, albums and podcasts in the quality you choose, kept in folders with their covers
-- A downloaded song plays first, with a check mark, and a failed download tries again by itself
+- A downloaded song plays first, with a check mark
+- A song that cannot be downloaded is skipped, and the ones left behind are listed at the end, to be tried again or taken out of your playlist
 - Pause the downloads of a playlist or an album and let them go on later, without losing what was downloaded
-- A notification that says how many songs are done of all of them, with the progress and the percent, and another one when they are paused
+- A notification that says how many songs are done of all of them, with the progress and the percent, and another one when they are paused, and a tap on it opens what is coming
 - Download only on Wi-Fi, a space limit from 1 to 20 GB, long episodes downloaded in pieces and automatic downloads of the newest episodes of a podcast
 - The pages you opened stay, so you navigate them without the internet
 - A screen of the storage with what takes the space and the ways to clear the saved pages, the covers and every download
@@ -481,7 +484,7 @@ The workflow in `.github/workflows/release.yml` publishes a release when `appVer
 <details>
   <summary><b>Where do the downloaded songs go?</b></summary>
   <br>
-  They are kept inside the app, in folders with their covers, and play in Wavvy, with or without the internet. In <b>Settings → Storage</b> you see how much space they take and can clear them, and in <b>Settings → Downloads</b> you choose the quality, to download only on Wi-Fi and a limit of space. To stop a playlist for a while, tap its download button and choose to pause.
+  They are kept inside the app, in folders with their covers, and play in Wavvy, with or without the internet. In <b>Settings → Storage</b> you see how much space they take and can clear them, and in <b>Settings → Downloads</b> you choose the quality, to download only on Wi-Fi and a limit of space. To stop a playlist for a while, tap its download button and choose to pause. A song that cannot be downloaded is skipped and listed at the end.
   <br>
 </details>
 

@@ -80,6 +80,7 @@
     <string name="lyrics_translate">תרגום המילים</string>
     <string name="lyrics_options">אפשרויות מילים</string>
     <string name="lyrics_title">מילים</string>
+    <string name="lyrics_sync_back">סנכרון מילים</string>
     <string name="lyrics_section_translation">תרגום</string>
     <string name="lyrics_translate_language">תרגום ל</string>
     <string name="lyrics_language_device">שפת המכשיר (%1$s)</string>
@@ -767,6 +768,11 @@
     <string name="download_paused_resume">ההורדה מושהית, הקש כדי להמשיך</string>
     <string name="download_notification_title">מוריד %1$d מתוך %2$d</string>
     <string name="download_notification_paused">ההורדה מושהית, %1$d מתוך %2$d</string>
+    <string name="download_failed_title">שירים לא הורדו</string>
+    <string name="download_failed_text">שירים שלא הורדו: %1$d. ייתכן שהם לא זמינים.</string>
+    <string name="download_failed_repeat">לַחֲזוֹר עַל</string>
+    <string name="download_song_remove_title">להסיר את השיר?</string>
+    <string name="download_song_remove_playlist_text">השיר %1$s יוסר מהפלייליסט שלך ומהמכשיר הזה.</string>
     <string name="library_downloads_retry">ניסיון חוזר</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">הורדה אחת נכשלה</item>

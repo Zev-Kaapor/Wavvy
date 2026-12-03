@@ -80,6 +80,7 @@
     <string name="lyrics_translate">Käännä sanoitukset</string>
     <string name="lyrics_options">Sanoitusten asetukset</string>
     <string name="lyrics_title">Sanoitukset</string>
+    <string name="lyrics_sync_back">Synkronoi sanoitukset</string>
     <string name="lyrics_section_translation">Käännös</string>
     <string name="lyrics_translate_language">Käännä kielelle</string>
     <string name="lyrics_language_device">Laitteen kieli (%1$s)</string>
@@ -743,6 +744,11 @@
     <string name="download_paused_resume">Lataus keskeytetty, jatka napauttamalla</string>
     <string name="download_notification_title">Ladataan %1$d/%2$d</string>
     <string name="download_notification_paused">Lataus keskeytetty, %1$d/%2$d</string>
+    <string name="download_failed_title">Kappaleita ei ole ladattu</string>
+    <string name="download_failed_text">Kappaleet, joita ei ole ladattu: %1$d. Ne eivät ehkä ole saatavilla.</string>
+    <string name="download_failed_repeat">Toistaa</string>
+    <string name="download_song_remove_title">Poistetaanko kappale?</string>
+    <string name="download_song_remove_playlist_text">Kappale %1$s poistetaan soittolistastasi ja tältä laitteelta.</string>
     <string name="library_downloads_retry">Yritä uudelleen</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d lataus epäonnistui</item>

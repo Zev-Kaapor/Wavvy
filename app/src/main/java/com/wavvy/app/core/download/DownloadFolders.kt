@@ -42,16 +42,22 @@ object DownloadFolders {
     }
 
     // Puts the song in the folders it was not in yet
-    @Synchronized
     fun add(context: Context, songId: String, folders: List<DownloadFolder>) {
-        initialize(context)
-        if (folders.isEmpty()) return
+        addAll(context, mapOf(songId to folders))
+    }
 
-        val current = mutableMap.value[songId].orEmpty()
-        val added = folders.filter { folder -> current.none { it.id == folder.id } }.distinctBy { it.id }
+    // Puts many songs in their folders and writes the file once
+    @Synchronized
+    fun addAll(context: Context, songs: Map<String, List<DownloadFolder>>) {
+        initialize(context)
+        val added = songs.mapNotNull { (songId, folders) ->
+            val current = mutableMap.value[songId].orEmpty()
+            val fresh = folders.filter { folder -> current.none { it.id == folder.id } }.distinctBy { it.id }
+            if (fresh.isEmpty()) null else songId to current + fresh
+        }
         if (added.isEmpty()) return
 
-        mutableMap.update { it + (songId to current + added) }
+        mutableMap.update { it + added }
         persist(context)
     }
 

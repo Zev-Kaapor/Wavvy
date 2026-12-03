@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Tafsiri maneno ya wimbo</string>
     <string name="lyrics_options">Chaguo za maneno ya wimbo</string>
     <string name="lyrics_title">Maneno ya wimbo</string>
+    <string name="lyrics_sync_back">Sawazisha maneno</string>
     <string name="lyrics_section_translation">Tafsiri</string>
     <string name="lyrics_translate_language">Tafsiri kwa lugha hii</string>
     <string name="lyrics_language_device">Lugha ya kifaa (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">Upakuaji umesitishwa, gusa ili kuendelea</string>
     <string name="download_notification_title">Inapakua %1$d kati ya %2$d</string>
     <string name="download_notification_paused">Upakuaji umesitishwa, %1$d kati ya %2$d</string>
+    <string name="download_failed_title">Nyimbo hazijapakuliwa</string>
+    <string name="download_failed_text">Nyimbo hazijapakuliwa: %1$d. Huenda hazipatikani.</string>
+    <string name="download_failed_repeat">Rudia</string>
+    <string name="download_song_remove_title">Ungependa kuondoa wimbo?</string>
+    <string name="download_song_remove_playlist_text">Wimbo wa %1$s utaondolewa kwenye orodha yako ya kucheza na kutoka kwa kifaa hiki.</string>
     <string name="library_downloads_retry">Jaribu tena</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">Upakuaji %d umeshindwa</item>

@@ -84,6 +84,7 @@
     <string name="lyrics_translate">Translate lyrics</string>
     <string name="lyrics_options">Lyrics options</string>
     <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_sync_back">Sync lyrics</string>
     <string name="lyrics_section_translation">Translation</string>
     <string name="lyrics_translate_language">Translate into</string>
     <string name="lyrics_language_device">Language of the device (%1$s)</string>
@@ -761,6 +762,11 @@
     <string name="download_paused_resume">Download paused, tap to continue</string>
     <string name="download_notification_title">Downloading %1$d of %2$d</string>
     <string name="download_notification_paused">Download paused, %1$d of %2$d</string>
+    <string name="download_failed_title">Songs not downloaded</string>
+    <string name="download_failed_text">Songs not downloaded: %1$d. They may be unavailable.</string>
+    <string name="download_failed_repeat">Retry</string>
+    <string name="download_song_remove_title">Remove the song?</string>
+    <string name="download_song_remove_playlist_text">The song %1$s will be removed from your playlist and from this device.</string>
     <string name="download_notification_percent" translatable="false">%1$d%%</string>
     <string name="library_downloads_retry">Try again</string>
     <plurals name="library_downloads_failed">

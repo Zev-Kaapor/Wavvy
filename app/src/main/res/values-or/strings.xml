@@ -76,6 +76,7 @@
     <string name="lyrics_translate">ବୋଲର ଅନୁବାଦ କରନ୍ତୁ</string>
     <string name="lyrics_options">ବୋଲର ବିକଳ୍ପ</string>
     <string name="lyrics_title">ବୋଲ</string>
+    <string name="lyrics_sync_back">ଗୀତଗୁଡିକ ସିଙ୍କ୍ କରନ୍ତୁ</string>
     <string name="lyrics_section_translation">ଅନୁବାଦ</string>
     <string name="lyrics_translate_language">ଏହି ଭାଷାରେ ଅନୁବାଦ କରନ୍ତୁ</string>
     <string name="lyrics_language_device">ଡିଭାଇସ୍ ଭାଷା (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">ବିରାମ ଡାଉନଲୋଡ୍ କରନ୍ତୁ, ଜାରି ରଖିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ |</string>
     <string name="download_notification_title">%2$d ର %1$d କୁ ଡାଉନଲୋଡ୍ କରୁଛି |</string>
     <string name="download_notification_paused">ଡାଉନଲୋଡ୍ ବିରତି, %2$d ର %1$d |</string>
+    <string name="download_failed_title">ଗୀତଗୁଡ଼ିକ ଡାଉନଲୋଡ୍ ହୋଇନାହିଁ |</string>
+    <string name="download_failed_text">ଗୀତଗୁଡିକ ଡାଉନଲୋଡ୍ ହୋଇନାହିଁ: %1$d। ସେଗୁଡିକ ଉପଲବ୍ଧ ହୋଇନପାରେ |</string>
+    <string name="download_failed_repeat">ପୁନରାବୃତ୍ତି କରନ୍ତୁ</string>
+    <string name="download_song_remove_title">ଗୀତ ହଟାନ୍ତୁ?</string>
+    <string name="download_song_remove_playlist_text">ଗୀତ %1$s ଆପଣଙ୍କ ପ୍ଲେ ଲିଷ୍ଟରୁ ଏବଂ ଏହି ଡିଭାଇସରୁ ଅପସାରିତ ହେବ |</string>
     <string name="library_downloads_retry">ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d ଟି ଡାଉନଲୋଡ୍ ବିଫଳ ହେଲା</item>

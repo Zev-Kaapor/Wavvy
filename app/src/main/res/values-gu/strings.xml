@@ -76,6 +76,7 @@
     <string name="lyrics_translate">શબ્દોનો અનુવાદ કરો</string>
     <string name="lyrics_options">શબ્દોના વિકલ્પો</string>
     <string name="lyrics_title">શબ્દો</string>
+    <string name="lyrics_sync_back">સમન્વયિત ગીતો</string>
     <string name="lyrics_section_translation">અનુવાદ</string>
     <string name="lyrics_translate_language">આ ભાષામાં અનુવાદ કરો</string>
     <string name="lyrics_language_device">ડિવાઇસની ભાષા (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">ડાઉનલોડ થોભાવ્યું, ચાલુ રાખવા માટે ટૅપ કરો</string>
     <string name="download_notification_title">%2$dમાંથી %1$d ડાઉનલોડ કરી રહ્યાં છીએ</string>
     <string name="download_notification_paused">ડાઉનલોડ થોભાવ્યું, %2$d માંથી %1$d</string>
+    <string name="download_failed_title">ગીતો ડાઉનલોડ થયા નથી</string>
+    <string name="download_failed_text">ગીતો ડાઉનલોડ થયા નથી: %1$d. તે અનુપલબ્ધ હોઈ શકે છે.</string>
+    <string name="download_failed_repeat">પુનરાવર્તન કરો</string>
+    <string name="download_song_remove_title">ગીત કાઢી નાખીએ?</string>
+    <string name="download_song_remove_playlist_text">ગીત %1$s તમારી પ્લેલિસ્ટમાંથી અને આ ઉપકરણમાંથી દૂર કરવામાં આવશે.</string>
     <string name="library_downloads_retry">ફરી પ્રયાસ કરો</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d ડાઉનલોડ નિષ્ફળ ગયું</item>

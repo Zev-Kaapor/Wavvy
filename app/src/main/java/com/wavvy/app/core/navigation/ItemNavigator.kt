@@ -215,6 +215,7 @@ object ItemNavigator {
     fun openRecap(year: Int? = null, part: String? = null): Boolean {
         val navController = controller ?: return false
         navController.navigate("recap?year=${year ?: -1}&part=${part.orEmpty()}") { launchSingleTop = true }
+        mutableOpened.tryEmit(Unit)
         return true
     }
 
@@ -301,6 +302,7 @@ object ItemNavigator {
         }
 
         navController.navigate("collection/${HomeItemKind.Playlist.name}/${Uri.encode(id)}")
+        mutableOpened.tryEmit(Unit)
         return true
     }
 

@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Prevedi tekst</string>
     <string name="lyrics_options">Opcije teksta</string>
     <string name="lyrics_title">Tekst</string>
+    <string name="lyrics_sync_back">Sinhronizuj tekst</string>
     <string name="lyrics_section_translation">Prevod</string>
     <string name="lyrics_translate_language">Prevedi na</string>
     <string name="lyrics_language_device">Jezik uređaja (%1$s)</string>
@@ -751,6 +752,11 @@
     <string name="download_paused_resume">Preuzimanje je pauzirano, dodirnite da biste nastavili</string>
     <string name="download_notification_title">Preuzimanje %1$d od %2$d</string>
     <string name="download_notification_paused">Preuzimanje pauzirano, %1$d od %2$d</string>
+    <string name="download_failed_title">Pesme nisu preuzete</string>
+    <string name="download_failed_text">Pesme koje nisu preuzete: %1$d. Možda su nedostupne.</string>
+    <string name="download_failed_repeat">Ponovi</string>
+    <string name="download_song_remove_title">Želite li da uklonite pesmu?</string>
+    <string name="download_song_remove_playlist_text">Pesma %1$s će biti uklonjena sa vaše plejliste i sa ovog uređaja.</string>
     <string name="library_downloads_retry">Pokušaj ponovo</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d preuzimanje nije uspelo</item>

@@ -7,6 +7,8 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.compositionLocalOf
@@ -44,14 +46,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 // Project resources
 import com.wavvy.app.core.designsystem.components.Toasts
+import com.wavvy.app.core.innertube.OfflineCache
 import com.wavvy.app.core.playback.PlayableTrack
 import com.wavvy.app.core.playback.ResolvedStream
 import com.wavvy.app.features.notifications.data.ReleaseNotifier
@@ -127,13 +133,19 @@ object Downloads {
     private class DownloadLink(val stream: ResolvedStream, val validUntil: Long)
     private val links = ConcurrentHashMap<String, DownloadLink>()
 
+    // The songs whose link did not come, so the tries in a row of the manager give up at once instead of asking YouTube again
+    private val unresolved = ConcurrentHashMap<String, IOException>()
+
     private fun linkOf(mediaId: String): ResolvedStream {
         val now = System.currentTimeMillis()
         links[mediaId]?.takeIf { it.validUntil > now }?.let { return it.stream }
 
-        // In the best quality there is and without parts, which is what a whole file needs
-        val stream = runBlocking(Dispatchers.IO) { StreamResolver.resolve(mediaId, forDownload = true, downloadQuality = settings.quality.audio) }
-            .getOrElse { throw IOException("Could not resolve the stream", it) }
+        unresolved[mediaId]?.let { throw it }
+
+        // In the best quality and without parts, which a whole file needs, a song the user asks again is waited for longer
+        val limit = if (mediaId in patient) PatientResolveMillis else FirstResolveMillis
+        val stream = runBlocking(Dispatchers.IO) { StreamResolver.resolve(mediaId, forDownload = true, downloadQuality = settings.quality.audio, limitMillis = limit) }
+            .getOrElse { cause -> throw IOException("Could not resolve the stream", cause).also { unresolved[mediaId] = it } }
         lastClient[mediaId] = stream.clientName
         links[mediaId] = DownloadLink(stream, now + stream.expiresInSeconds * MillisPerSecond / LinkLifeDivisor)
         return stream
@@ -145,12 +157,13 @@ object Downloads {
     val manager: DownloadManager by lazy {
         DownloadManager(requireContext(), databaseProvider, cache, upstream, Executor(Runnable::run)).apply {
             maxParallelDownloads = MaxParallel
+            minRetryCount = MinRetries
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(downloadManager: DownloadManager, download: Download, finalException: Exception?) {
                     put(download)
                     when (download.state) {
                         Download.STATE_FAILED -> onFailed(download.request.id, finalException)
-                        Download.STATE_COMPLETED -> autoRetries.remove(download.request.id)
+                        Download.STATE_COMPLETED -> reportIfOver()
                     }
                 }
 
@@ -163,15 +176,17 @@ object Downloads {
             downloadIndex.getDownloads().use { cursor ->
                 while (cursor.moveToNext()) put(cursor.download)
             }
-            scope.launch {
+            scope.launch(Dispatchers.Main) {
                 while (true) {
                     delay(ProgressMillis)
-                    currentDownloads.forEach(::put)
+                    putProgress(currentDownloads.filter { it.state == Download.STATE_DOWNLOADING })
                 }
             }
-            scope.launch {
-                delay(StartRetryMillis)
-                restart(mutableItems.value.values.filter { it.phase == DownloadPhase.Failed }.map { it.id })
+            // The songs that were still coming when the app closed go on, the manager only works once its service is started
+            val left = mutableItems.value.values.filter { it.phase == DownloadPhase.Queued || it.phase == DownloadPhase.Downloading }.map { it.id }
+            if (left.isNotEmpty()) {
+                runSongs += left
+                scope.launch(Dispatchers.Main) { runCatching { DownloadService.start(requireContext(), WavvyDownloadService::class.java) } }
             }
         }
     }
@@ -228,8 +243,6 @@ object Downloads {
 
     // The notification of the run, how many songs are done of all of them, with the bar and the percent, and it says when the run is held
     fun runNotification(context: Context, progress: RunProgress): Notification {
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        val opens = PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val title = context.getString(if (progress.isPaused) R.string.download_notification_paused else R.string.download_notification_title, progress.done, progress.total)
 
         return NotificationCompat.Builder(context, ChannelId)
@@ -239,8 +252,23 @@ object Downloads {
             .setProgress(MaxPercent, progress.percent, false)
             .setOngoing(!progress.isPaused)
             .setOnlyAlertOnce(true)
-            .setContentIntent(opens)
+            .setContentIntent(opensRun(context))
             .build()
+    }
+
+    // A tap on the notification opens the page the songs that are coming were asked from, or just the app when they came from none
+    fun opensRun(context: Context): PendingIntent {
+        val songs = runSongs.mapNotNull { mutableItems.value[it] }
+        val current = songs.firstOrNull { it.phase == DownloadPhase.Downloading } ?: songs.firstOrNull { it.phase != DownloadPhase.Completed }
+        val launch = requireNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName))
+        val intent = current?.folderId?.let { Intent(Intent.ACTION_VIEW, pageLink(it)).setComponent(launch.component) } ?: launch
+        return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    // The link of the page of a folder, which the app opens as any link of YouTube Music
+    private fun pageLink(folderId: String): Uri {
+        val isBrowsed = folderId.startsWith(AlbumPrefix) || folderId.startsWith(PodcastPrefix)
+        return (if (isBrowsed) "$BrowseLink$folderId" else "$PlaylistLink${folderId.removePrefix(PlaylistPrefix)}").toUri()
     }
 
     // While every song of the run is held the service has nothing to show and goes away, so the notification that says it is held is posted here
@@ -285,15 +313,22 @@ object Downloads {
 
     // Asks a song to be downloaded, it shows as queued at once
     fun enqueue(context: Context, track: PlayableTrack, folder: DownloadFolder? = null) {
+        enqueueAll(context, listOf(track), folder)
+    }
+
+    // Asks several songs in a single pass, so a long list does not freeze the app, the ones here or coming are left as they are
+    fun enqueueAll(context: Context, tracks: List<PlayableTrack>, folder: DownloadFolder? = null) {
+        if (tracks.isEmpty()) return
         initialize(context)
         askForNotifications(context)
 
         // A song that is here or on its way also goes to the folder of the page, and the cover of the folder is kept, whatever else is done
-        folder?.let { DownloadFolders.add(context, track.id, listOf(it)) }
+        folder?.let { page -> DownloadFolders.addAll(context, tracks.associate { it.id to listOf(page) }) }
         scope.launch { DownloadArt.ensure(context, folder?.coverUrl) }
 
-        val current = mutableItems.value[track.id]
-        if (current?.phase == DownloadPhase.Completed || current?.phase == DownloadPhase.Downloading) return
+        val current = mutableItems.value
+        val asked = tracks.distinctBy { it.id }.filter { current[it.id]?.phase.let { phase -> phase != DownloadPhase.Completed && phase != DownloadPhase.Downloading } }
+        if (asked.isEmpty()) return
 
         // No more are started once the space the user allowed is used
         val limit = settings.limit.bytes
@@ -302,6 +337,23 @@ object Downloads {
             return
         }
 
+        val ids = asked.map { it.id }
+        val requests = asked.associate { it.id to requestOf(it, folder) }
+
+        // Songs asked when nothing is coming or held start a new run, and each one forgets its failures
+        if (runProgress() == null) runSongs.clear()
+        runSongs += ids
+        forgetFailures(ids)
+        mutableItems.update { items -> items + asked.associate { it.id to it.toQueued(folder) } }
+        tell(context, ids) { manager.addDownload(requests.getValue(it)) }
+
+        // The covers of the songs are kept with them, and the playlists that have the songs are looked for
+        scope.launch { asked.forEach { DownloadArt.ensure(context, it.artworkUrl) } }
+        scope.launch { fileInPlaylists(context, ids) }
+    }
+
+    // What the manager keeps of a song, with what is needed to list it without the internet
+    private fun requestOf(track: PlayableTrack, folder: DownloadFolder?): DownloadRequest {
         val data = JSONObject()
             .put(TitleKey, track.title)
             .put(ArtistKey, track.artist)
@@ -314,45 +366,91 @@ object Downloads {
                     put(FolderCoverKey, it.coverUrl)
                 }
             }
-        val request = DownloadRequest.Builder(track.id, track.id.toUri())
+        return DownloadRequest.Builder(track.id, track.id.toUri())
             .setCustomCacheKey(track.id)
             .setData(data.toString().toByteArray())
             .build()
-
-        // A song asked when nothing is coming or held starts a new run
-        if (runProgress() == null) runSongs.clear()
-        runSongs += track.id
-        mutableItems.update { it + (track.id to track.toQueued(folder)) }
-
-        // The cover of the song is kept with it, and the playlists that have the song are looked for
-        scope.launch {
-            DownloadArt.ensure(context, track.artworkUrl)
-            fileInPlaylists(context, listOf(track.id))
-        }
-        DownloadService.sendAddDownload(context, WavvyDownloadService::class.java, request, false)
     }
 
-    // The client that gave the link of each song, and how many times each one was tried again by itself
-    private val lastClient = ConcurrentHashMap<String, String>()
-    private val autoRetries = ConcurrentHashMap<String, Int>()
+    // The commands of long lists go one group after the other, in the order they were asked
+    private val commands = Mutex()
 
-    // A download failed, a link that YouTube refused leaves out the client that gave it, and then it is tried again by itself a few times, a little later each time
+    // The manager is told directly and the service started once, since a start for each song of a long list freezes the app
+    private fun tell(context: Context, ids: List<String>, command: (String) -> Unit) {
+        if (ids.isEmpty()) return
+        val app = context.applicationContext
+
+        scope.launch(Dispatchers.Main) {
+            commands.withLock {
+                ids.chunked(CommandGroup).forEachIndexed { index, group ->
+                    group.forEach(command)
+                    // Android refuses to start a service from the background, the manager then starts it by itself when it can
+                    if (index == 0) runCatching { DownloadService.start(app, WavvyDownloadService::class.java) }
+                    delay(CommandPauseMillis)
+                }
+            }
+        }
+    }
+
+    // The client of each link, the songs whose refused link was already asked again and the ones the user asked again
+    private val lastClient = ConcurrentHashMap<String, String>()
+    private val relinked: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val patient: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // The songs that failed for good, and the ones of the runs that ended, which the main screen tells the user
+    private val givenUp: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val mutableFailedRun = MutableStateFlow<List<String>>(emptyList())
+    val failedRun: StateFlow<List<String>> = mutableFailedRun.asStateFlow()
+
+    fun clearFailedRun() {
+        mutableFailedRun.value = emptyList()
+    }
+
+    private fun forgetFailures(ids: List<String>) {
+        val forgotten = ids.toSet()
+        unresolved.keys.removeAll(forgotten)
+        relinked.removeAll(forgotten)
+        patient.removeAll(forgotten)
+        givenUp.removeAll(forgotten)
+    }
+
+    // A download failed and is skipped, only a link YouTube refused is asked once more, right away and from another client
     private fun onFailed(id: String, failure: Exception?) {
+        links.remove(id)
+
+        // Without internet it is not the song that failed, so it goes back to wait for the network
+        if (!OfflineCache.isOnline()) {
+            scope.launch {
+                delay(OfflineRetryMillis)
+                restart(listOf(id))
+            }
+            return
+        }
         if (isRefusedLink(failure)) {
-            links.remove(id)
             lastClient[id]?.let { StreamResolver.markClientFailed(id, it) }
             scope.launch {
                 if (runCatching { StreamResolver.refreshAfterStreamRejection() }.getOrDefault(false)) StreamResolver.clearClientFailures()
             }
+            if (relinked.add(id)) {
+                restart(listOf(id))
+                return
+            }
         }
 
-        val tries = autoRetries[id] ?: 0
-        if (tries >= MaxAutoRetries) return
-        autoRetries[id] = tries + 1
-        scope.launch {
-            delay(RetryDelayMillis * (tries + 1))
-            restart(listOf(id))
-        }
+        givenUp += id
+        reportIfOver()
+    }
+
+    // Once every song of the run is here or failed, the ones that failed are reported and the run ends
+    private fun reportIfOver() {
+        val songs = runSongs.mapNotNull { mutableItems.value[it] }
+        if (songs.any { it.phase != DownloadPhase.Completed && !(it.phase == DownloadPhase.Failed && it.id in givenUp) }) return
+
+        val failed = songs.filter { it.phase == DownloadPhase.Failed }.map { it.id }
+        if (failed.isEmpty()) return
+
+        runSongs.clear()
+        mutableFailedRun.update { (it + failed).distinct() }
     }
 
     // True when YouTube answered that the link is not good any more, as it does when the link expired
@@ -365,10 +463,13 @@ object Downloads {
         return false
     }
 
-    // The user asks the failed downloads to go again, which gives each one its tries back
+    // The user asks the failed downloads to go again, and they are waited for longer this time
     fun retry(context: Context, ids: List<String>) {
         initialize(context)
-        ids.forEach { autoRetries.remove(it) }
+        if (runProgress() == null) runSongs.clear()
+        runSongs += ids
+        forgetFailures(ids)
+        patient += ids
         restart(ids)
     }
 
@@ -381,7 +482,7 @@ object Downloads {
         initialize(context)
         val coming = ids.filter { mutableItems.value[it]?.phase.let { phase -> phase == DownloadPhase.Queued || phase == DownloadPhase.Downloading } }
         setPhase(coming, DownloadPhase.Paused)
-        coming.forEach { DownloadService.sendSetStopReason(context, WavvyDownloadService::class.java, it, PausedReason, false) }
+        tell(context, coming) { manager.setStopReason(it, PausedReason) }
     }
 
     // Lets the held songs go on from where they stopped, they show as waiting at once
@@ -389,7 +490,7 @@ object Downloads {
         initialize(context)
         val held = ids.filter { mutableItems.value[it]?.phase == DownloadPhase.Paused }
         setPhase(held, DownloadPhase.Queued)
-        held.forEach { DownloadService.sendSetStopReason(context, WavvyDownloadService::class.java, it, Download.STOP_REASON_NONE, false) }
+        tell(context, held) { manager.setStopReason(it, Download.STOP_REASON_NONE) }
     }
 
     // The lists show the new phase of the songs at once, before the manager tells it
@@ -402,13 +503,10 @@ object Downloads {
         if (ids.isEmpty()) return
 
         scope.launch {
-            ids.forEach { id ->
-                val download = manager.downloadIndex.getDownload(id) ?: return@forEach
-                if (download.state != Download.STATE_FAILED) return@forEach
-
-                mutableItems.update { current -> current[id]?.let { current + (id to it.copy(phase = DownloadPhase.Queued, percent = 0)) } ?: current }
-                DownloadService.sendAddDownload(requireContext(), WavvyDownloadService::class.java, download.request, false)
-            }
+            unresolved.keys.removeAll(ids.toSet())
+            val failed = ids.mapNotNull { manager.downloadIndex.getDownload(it) }.filter { it.state == Download.STATE_FAILED }.associate { it.request.id to it.request }
+            mutableItems.update { current -> current + failed.keys.mapNotNull { id -> current[id]?.let { id to it.copy(phase = DownloadPhase.Queued, percent = 0) } } }
+            tell(requireContext(), failed.keys.toList()) { manager.addDownload(failed.getValue(it)) }
         }
     }
 
@@ -422,17 +520,11 @@ object Downloads {
         Toasts.show(context.getString(R.string.download_limit_reached), isError = true)
     }
 
-    // Asks several songs at once, the ones that are here or on their way are left as they are
-    fun enqueueAll(context: Context, tracks: List<PlayableTrack>, folder: DownloadFolder? = null) {
-        tracks.forEach { enqueue(context, it, folder) }
-    }
-
     // Puts the songs in the folders of the playlists of the account that have them, once for a whole group so the playlists are read only once
     suspend fun fileInPlaylists(context: Context, ids: List<String>) {
-        PlaylistRepository(context).playlistsWith(ids).forEach { (songId, folders) ->
-            DownloadFolders.add(context, songId, folders)
-            folders.forEach { DownloadArt.ensure(context, it.coverUrl) }
-        }
+        val found = PlaylistRepository(context).playlistsWith(ids)
+        DownloadFolders.addAll(context, found)
+        found.values.flatten().distinctBy { it.id }.forEach { DownloadArt.ensure(context, it.coverUrl) }
     }
 
     // Looks for the playlists of the songs that were downloaded and are in no folder yet, only once for each one in the run of the app
@@ -448,17 +540,18 @@ object Downloads {
 
     private val looked = mutableSetOf<String>()
 
-    // Takes several songs out at once
-    fun removeAll(context: Context, ids: List<String>) {
-        ids.forEach { remove(context, it) }
-    }
-
     // Takes a song out, whether it is still coming or already here, which frees its space
     fun remove(context: Context, id: String) {
+        removeAll(context, listOf(id))
+    }
+
+    // Takes several songs out in a single pass, so a long list does not freeze the app
+    fun removeAll(context: Context, ids: List<String>) {
+        if (ids.isEmpty()) return
         initialize(context)
-        mutableItems.update { it - id }
-        DownloadFolders.remove(context, listOf(id))
-        DownloadService.sendRemoveDownload(context, WavvyDownloadService::class.java, id, false)
+        mutableItems.update { it - ids.toSet() }
+        DownloadFolders.remove(context, ids)
+        tell(context, ids) { manager.removeDownload(it) }
 
         // The pictures that no download uses any more go away
         scope.launch { DownloadArt.prune(context, picturesInUse()) }
@@ -475,7 +568,8 @@ object Downloads {
     }
 
     private fun put(download: Download) {
-        val data = runCatching { JSONObject(String(download.request.data)) }.getOrDefault(JSONObject())
+        if (download.state == Download.STATE_REMOVING) return
+        val data = dataOf(download)
 
         // A song downloaded when the folder was kept with the request goes to the file of the folders
         data.optString(FolderIdKey).takeIf { it.isNotEmpty() && it != NullText }?.let { id ->
@@ -486,27 +580,35 @@ object Downloads {
             Download.STATE_DOWNLOADING -> DownloadPhase.Downloading
             Download.STATE_STOPPED -> DownloadPhase.Paused
             Download.STATE_FAILED -> DownloadPhase.Failed
-            Download.STATE_REMOVING -> return
             else -> DownloadPhase.Queued
         }
 
-        mutableItems.update {
-            it + (download.request.id to DownloadItem(
-                id = download.request.id,
-                title = data.optString(TitleKey),
-                artist = data.optString(ArtistKey).takeIf { artist -> artist.isNotEmpty() && artist != NullText },
-                artworkUrl = data.optString(ArtworkKey).takeIf { url -> url.isNotEmpty() && url != NullText },
-                durationMs = data.optLong(DurationKey),
-                phase = phase,
-                percent = download.percentDownloaded.toInt().coerceIn(0, MaxPercent),
-                bytes = download.bytesDownloaded,
-                startedAt = download.startTimeMs,
-                folderId = data.optString(FolderIdKey).takeIf { id -> id.isNotEmpty() && id != NullText },
-                folderTitle = data.optString(FolderTitleKey).takeIf { title -> title.isNotEmpty() && title != NullText },
-                folderCover = data.optString(FolderCoverKey).takeIf { cover -> cover.isNotEmpty() && cover != NullText }
-            ))
-        }
+        mutableItems.update { it + (download.request.id to itemOf(download, data, phase)) }
     }
+
+    // How far the songs that are coming have come, the ones taken out in the meantime stay out
+    private fun putProgress(running: List<Download>) {
+        if (running.isEmpty()) return
+        val read = running.map { itemOf(it, dataOf(it), DownloadPhase.Downloading) }
+        mutableItems.update { current -> current + read.filter { current[it.id]?.phase.let { phase -> phase != null && phase != DownloadPhase.Paused } }.map { it.id to it } }
+    }
+
+    private fun dataOf(download: Download): JSONObject = runCatching { JSONObject(String(download.request.data)) }.getOrDefault(JSONObject())
+
+    private fun itemOf(download: Download, data: JSONObject, phase: DownloadPhase) = DownloadItem(
+        id = download.request.id,
+        title = data.optString(TitleKey),
+        artist = data.optString(ArtistKey).takeIf { artist -> artist.isNotEmpty() && artist != NullText },
+        artworkUrl = data.optString(ArtworkKey).takeIf { url -> url.isNotEmpty() && url != NullText },
+        durationMs = data.optLong(DurationKey),
+        phase = phase,
+        percent = download.percentDownloaded.toInt().coerceIn(0, MaxPercent),
+        bytes = download.bytesDownloaded,
+        startedAt = download.startTimeMs,
+        folderId = data.optString(FolderIdKey).takeIf { id -> id.isNotEmpty() && id != NullText },
+        folderTitle = data.optString(FolderTitleKey).takeIf { title -> title.isNotEmpty() && title != NullText },
+        folderCover = data.optString(FolderCoverKey).takeIf { cover -> cover.isNotEmpty() && cover != NullText }
+    )
 
     private fun PlayableTrack.toQueued(folder: DownloadFolder?) =
         DownloadItem(id, title, artist, artworkUrl, durationMs, DownloadPhase.Queued, 0, 0L, System.currentTimeMillis(), folder?.id, folder?.title, folder?.coverUrl)
@@ -515,6 +617,11 @@ object Downloads {
 
     // The folder of the files, the channel of the notification, the keys of what is kept with each request and the pace of the progress
     private const val DirectoryName = "downloads"
+    private const val BrowseLink = "https://music.youtube.com/browse/"
+    private const val PlaylistLink = "https://music.youtube.com/playlist?list="
+    private const val AlbumPrefix = "MPRE"
+    private const val PodcastPrefix = "MPSP"
+    private const val PlaylistPrefix = "VL"
     const val ChannelId = "downloads"
     private const val PausedNotificationId = 3
     private const val TitleKey = "title"
@@ -534,10 +641,17 @@ object Downloads {
     private const val LinkLifeDivisor = 2
     private const val LimitWarningMillis = 3000L
 
-    // How many times a download that failed is tried again by itself, how long it waits for the first one and how long after the app opens, and the answers that say the link is no good
-    private const val MaxAutoRetries = 3
-    private const val RetryDelayMillis = 5000L
-    private const val StartRetryMillis = 4000L
+    // How long a link is waited for, the first time and when the user asks again, and the tries in a row before a download fails
+    private const val FirstResolveMillis = 3000L
+    private const val PatientResolveMillis = 15_000L
+    private const val MinRetries = 1
+
+    // How many commands of a long list go to the manager at a time, and the breath between the groups that keeps the screen moving
+    private const val CommandGroup = 20
+    private const val CommandPauseMillis = 32L
+
+    // How long a song waits to go back while there is no internet, and the answers that say the link is no good
+    private const val OfflineRetryMillis = 5000L
     private const val HttpForbidden = 403
     private const val HttpGone = 410
     private const val MaxPercent = 100

@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Traducir letra</string>
     <string name="lyrics_options">Opciones de la letra</string>
     <string name="lyrics_title">Letra</string>
+    <string name="lyrics_sync_back">Sincronizar letras</string>
     <string name="lyrics_section_translation">Traducción</string>
     <string name="lyrics_translate_language">Traducir al</string>
     <string name="lyrics_language_device">Idioma del dispositivo (%1$s)</string>
@@ -751,6 +752,11 @@
     <string name="download_paused_resume">Descarga pausada, toca para continuar</string>
     <string name="download_notification_title">Descargando %1$d de %2$d</string>
     <string name="download_notification_paused">Descarga pausada, %1$d de %2$d</string>
+    <string name="download_failed_title">Canciones no descargadas</string>
+    <string name="download_failed_text">Canciones no descargadas: %1$d. Es posible que no estén disponibles.</string>
+    <string name="download_failed_repeat">Repetir</string>
+    <string name="download_song_remove_title">¿Quitar la canción?</string>
+    <string name="download_song_remove_playlist_text">La canción %1$s se eliminará de tu lista de reproducción y de este dispositivo.</string>
     <string name="library_downloads_retry">Reintentar</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d descarga falló</item>

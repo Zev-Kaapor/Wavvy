@@ -5,7 +5,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.webkit.CookieManager
 import androidx.core.content.edit
+import java.io.IOException
 // Coroutines
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -113,21 +115,24 @@ object StreamResolver {
     // Without the account the library takes its direct path, a request and nothing else, with it the library signs in and builds tokens, which takes seconds
     // So the account is only used when the direct path cannot play the video, as with age restricted songs and private uploads
     // A download asks the best quality there is and the whole file in one piece, whatever the network is
-    suspend fun resolve(videoId: String, forDownload: Boolean = false, downloadQuality: AudioQuality = AudioQuality.HIGH): Result<ResolvedStream> =
+    suspend fun resolve(videoId: String, forDownload: Boolean = false, downloadQuality: AudioQuality = AudioQuality.HIGH, limitMillis: Long = Long.MAX_VALUE): Result<ResolvedStream> =
         try {
             val stream = sessionLock.withLock {
-                val direct = if (hasAccount()) {
-                    try {
-                        extract(videoId, withAccount = false, forDownload = forDownload, downloadQuality = downloadQuality)
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
+                // The limit gives up on a video that is too long to answer, counted from its turn, since one video is asked at a time
+                withTimeoutOrNull(limitMillis) {
+                    val direct = if (hasAccount()) {
+                        try {
+                            extract(videoId, withAccount = false, forDownload = forDownload, downloadQuality = downloadQuality)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            null
+                        }
+                    } else {
                         null
                     }
-                } else {
-                    null
-                }
-                direct ?: extract(videoId, withAccount = true, forDownload = forDownload, downloadQuality = downloadQuality)
+                    direct ?: extract(videoId, withAccount = true, forDownload = forDownload, downloadQuality = downloadQuality)
+                } ?: throw IOException("The stream took too long to resolve")
             }
             check(stream.sabrBootstrap == null) { "SABR is not supported" }
 

@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Oversett sangtekst</string>
     <string name="lyrics_options">Alternativer for sangtekst</string>
     <string name="lyrics_title">Sangtekst</string>
+    <string name="lyrics_sync_back">Synkroniser tekster</string>
     <string name="lyrics_section_translation">Oversettelse</string>
     <string name="lyrics_translate_language">Oversett til</string>
     <string name="lyrics_language_device">Enhetens språk (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">Nedlasting stoppet midlertidig, trykk for å fortsette</string>
     <string name="download_notification_title">Laster ned %1$d av %2$d</string>
     <string name="download_notification_paused">Nedlasting stoppet, %1$d av %2$d</string>
+    <string name="download_failed_title">Sanger ikke lastet ned</string>
+    <string name="download_failed_text">Sanger som ikke er lastet ned: %1$d. De kan være utilgjengelige.</string>
+    <string name="download_failed_repeat">Gjenta</string>
+    <string name="download_song_remove_title">Vil du fjerne sangen?</string>
+    <string name="download_song_remove_playlist_text">Sangen %1$s vil bli fjernet fra spillelisten din og fra denne enheten.</string>
     <string name="library_downloads_retry">Prøv igjen</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d nedlasting mislyktes</item>

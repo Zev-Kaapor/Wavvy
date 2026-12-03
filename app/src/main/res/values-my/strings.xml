@@ -84,6 +84,7 @@
     <string name="lyrics_translate">စာသားကို ဘာသာပြန်ရန်</string>
     <string name="lyrics_options">စာသား ရွေးချယ်စရာများ</string>
     <string name="lyrics_title">စာသား</string>
+    <string name="lyrics_sync_back">သီချင်းစာသားကို ထပ်တူပြုပါ</string>
     <string name="lyrics_section_translation">ဘာသာပြန်ချက်</string>
     <string name="lyrics_translate_language">ဘာသာပြန်မည့် ဘာသာစကား</string>
     <string name="lyrics_language_device">စက်၏ ဘာသာစကား (%1$s)</string>
@@ -735,6 +736,11 @@
     <string name="download_paused_resume">ဒေါင်းလုဒ်ကို ခေတ္တရပ်ထားပြီး ဆက်လုပ်ရန် နှိပ်ပါ။</string>
     <string name="download_notification_title">%1$d မှ %2$d ကို ဒေါင်းလုဒ်လုပ်နေပါသည်။</string>
     <string name="download_notification_paused">ဒေါင်းလုဒ်ကို ခေတ္တရပ်ထားသည်။ %2$d တွင် %1$d</string>
+    <string name="download_failed_title">သီချင်းများကို ဒေါင်းလုဒ်မလုပ်ပါ။</string>
+    <string name="download_failed_text">ဒေါင်းလုဒ်မလုပ်ရသေးသော သီချင်းများ- %1$d. ၎င်းတို့ မရရှိနိုင်ပါ။</string>
+    <string name="download_failed_repeat">ပြန်လုပ်ပါ</string>
+    <string name="download_song_remove_title">သီချင်းကို ဖယ်ရှားမလား။</string>
+    <string name="download_song_remove_playlist_text">သီချင်း %1$s ကို သင့်အစီအစဉ်နှင့် ဤစက်ပစ္စည်းမှ ဖယ်ရှားပါမည်။</string>
     <string name="library_downloads_retry">ထပ်မံကြိုးစားပါ</string>
     <plurals name="library_downloads_failed">
         <item quantity="other">ဒေါင်းလုဒ် %d ခု မအောင်မြင်ပါ</item>

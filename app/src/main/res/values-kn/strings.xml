@@ -76,6 +76,7 @@
     <string name="lyrics_translate">ಸಾಹಿತ್ಯವನ್ನು ಅನುವಾದಿಸಿ</string>
     <string name="lyrics_options">ಸಾಹಿತ್ಯದ ಆಯ್ಕೆಗಳು</string>
     <string name="lyrics_title">ಸಾಹಿತ್ಯ</string>
+    <string name="lyrics_sync_back">ಸಾಹಿತ್ಯವನ್ನು ಸಿಂಕ್ ಮಾಡಿ</string>
     <string name="lyrics_section_translation">ಅನುವಾದ</string>
     <string name="lyrics_translate_language">ಈ ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ</string>
     <string name="lyrics_language_device">ಸಾಧನದ ಭಾಷೆ (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ, ಮುಂದುವರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="download_notification_title">%2$d ರಲ್ಲಿ %1$d ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
     <string name="download_notification_paused">ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ, %2$d ರಲ್ಲಿ %1$d</string>
+    <string name="download_failed_title">ಹಾಡುಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿಲ್ಲ</string>
+    <string name="download_failed_text">ಹಾಡುಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿಲ್ಲ: %1$d. ಅವುಗಳು ಲಭ್ಯವಿಲ್ಲದಿರಬಹುದು.</string>
+    <string name="download_failed_repeat">ಪುನರಾವರ್ತಿಸಿ</string>
+    <string name="download_song_remove_title">ಹಾಡನ್ನು ತೆಗೆದುಹಾಕುವುದೇ?</string>
+    <string name="download_song_remove_playlist_text">ನಿಮ್ಮ ಪ್ಲೇಪಟ್ಟಿಯಿಂದ ಮತ್ತು ಈ ಸಾಧನದಿಂದ ಹಾಡು %1$s ಅನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.</string>
     <string name="library_downloads_retry">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ</item>

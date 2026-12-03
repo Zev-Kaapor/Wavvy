@@ -76,6 +76,7 @@
     <string name="lyrics_translate">வரிகளை மொழிபெயர்</string>
     <string name="lyrics_options">வரிகளுக்கான விருப்பங்கள்</string>
     <string name="lyrics_title">வரிகள்</string>
+    <string name="lyrics_sync_back">பாடல் வரிகளை ஒத்திசைக்கவும்</string>
     <string name="lyrics_section_translation">மொழிபெயர்ப்பு</string>
     <string name="lyrics_translate_language">இந்த மொழியில் மொழிபெயர்</string>
     <string name="lyrics_language_device">சாதனத்தின் மொழி (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">பதிவிறக்கம் இடைநிறுத்தப்பட்டது, தொடர தட்டவும்</string>
     <string name="download_notification_title">%2$d இல் %1$dஐப் பதிவிறக்குகிறது</string>
     <string name="download_notification_paused">பதிவிறக்கம் இடைநிறுத்தப்பட்டது, %2$d இல் %1$d</string>
+    <string name="download_failed_title">பாடல்கள் பதிவிறக்கம் செய்யப்படவில்லை</string>
+    <string name="download_failed_text">பதிவிறக்கம் செய்யப்படாத பாடல்கள்: %1$d. அவை கிடைக்காமல் போகலாம்.</string>
+    <string name="download_failed_repeat">மீண்டும் செய்யவும்</string>
+    <string name="download_song_remove_title">பாடலை அகற்றவா?</string>
+    <string name="download_song_remove_playlist_text">உங்கள் பிளேலிஸ்ட்டிலிருந்தும் இந்தச் சாதனத்திலிருந்தும் பாடல் %1$s அகற்றப்படும்.</string>
     <string name="library_downloads_retry">மீண்டும் முயலுங்கள்</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d பதிவிறக்கம் தோல்வியடைந்தது</item>

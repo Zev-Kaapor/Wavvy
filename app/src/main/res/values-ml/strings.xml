@@ -76,6 +76,7 @@
     <string name="lyrics_translate">വരികൾ വിവർത്തനം ചെയ്യുക</string>
     <string name="lyrics_options">വരികളുടെ ഓപ്ഷനുകൾ</string>
     <string name="lyrics_title">വരികൾ</string>
+    <string name="lyrics_sync_back">വരികൾ സമന്വയിപ്പിക്കുക</string>
     <string name="lyrics_section_translation">വിവർത്തനം</string>
     <string name="lyrics_translate_language">ഇതിലേക്ക് വിവർത്തനം ചെയ്യുക</string>
     <string name="lyrics_language_device">ഉപകരണത്തിന്റെ ഭാഷ (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">ഡൗൺലോഡ് താൽക്കാലികമായി നിർത്തി, തുടരാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="download_notification_title">%2$d-ൽ %1$d എണ്ണം ഡൗൺലോഡ് ചെയ്യുന്നു</string>
     <string name="download_notification_paused">ഡൗൺലോഡ് താൽക്കാലികമായി നിർത്തി, %2$d-ൽ %1$d</string>
+    <string name="download_failed_title">പാട്ടുകൾ ഡൗൺലോഡ് ചെയ്തിട്ടില്ല</string>
+    <string name="download_failed_text">ഗാനങ്ങൾ ഡൗൺലോഡ് ചെയ്തിട്ടില്ല: %1$d. അവ ലഭ്യമല്ലായിരിക്കാം.</string>
+    <string name="download_failed_repeat">ആവർത്തിക്കുക</string>
+    <string name="download_song_remove_title">പാട്ട് നീക്കം ചെയ്യണോ?</string>
+    <string name="download_song_remove_playlist_text">നിങ്ങളുടെ പ്ലേലിസ്റ്റിൽ നിന്നും ഈ ഉപകരണത്തിൽ നിന്നും ഗാനം %1$s നീക്കം ചെയ്യപ്പെടും.</string>
     <string name="library_downloads_retry">വീണ്ടും ശ്രമിക്കുക</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d ഡൗൺലോഡ് പരാജയപ്പെട്ടു</item>

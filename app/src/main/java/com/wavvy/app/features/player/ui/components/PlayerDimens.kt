@@ -363,6 +363,16 @@ object PlayerDimens {
     val LyricsMenuButton = 40.dp
     val LyricsMenuIcon = 24.dp
 
+    // Button that follows the song again after the lyrics were dragged
+    val LyricsSyncDrop = 56.dp
+    val LyricsSyncBorder = 1.dp
+    const val LyricsSyncBorderAlpha = 0.18f
+    val LyricsSyncSide = 12.dp
+    val LyricsSyncTop = 9.dp
+    val LyricsSyncGap = 6.dp
+    val LyricsSyncIcon = 14.dp
+    const val LyricsSyncAlpha = 0.55f
+
     // Lines of the lyrics, their sizes timed and plain, standing and lying, and their room
     val LyricSize = 20.sp
     val LyricSizeLandscape = 18.sp

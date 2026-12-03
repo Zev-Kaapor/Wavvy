@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Dalszöveg fordítása</string>
     <string name="lyrics_options">Dalszöveg beállításai</string>
     <string name="lyrics_title">Dalszöveg</string>
+    <string name="lyrics_sync_back">Szinkronizálja a dalszövegeket</string>
     <string name="lyrics_section_translation">Fordítás</string>
     <string name="lyrics_translate_language">Fordítás nyelve</string>
     <string name="lyrics_language_device">Az eszköz nyelve (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">Letöltés szünetel, érintse meg a folytatáshoz</string>
     <string name="download_notification_title">Letöltés %1$d/%2$d</string>
     <string name="download_notification_paused">Letöltés szünetel, %1$d/%2$d</string>
+    <string name="download_failed_title">A dalok nincsenek letöltve</string>
+    <string name="download_failed_text">Nem letöltött dalok: %1$d. Lehet, hogy nem érhetők el.</string>
+    <string name="download_failed_repeat">Ismétlés</string>
+    <string name="download_song_remove_title">Eltávolítja a dalt?</string>
+    <string name="download_song_remove_playlist_text">A %1$s. szám eltávolítva lesz a lejátszási listáról és erről az eszközről.</string>
     <string name="library_downloads_retry">Újra</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d letöltés nem sikerült</item>

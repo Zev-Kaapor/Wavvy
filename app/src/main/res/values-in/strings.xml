@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Terjemahkan lirik</string>
     <string name="lyrics_options">Opsi lirik</string>
     <string name="lyrics_title">Lirik</string>
+    <string name="lyrics_sync_back">Sinkronkan lirik</string>
     <string name="lyrics_section_translation">Terjemahan</string>
     <string name="lyrics_translate_language">Terjemahkan ke</string>
     <string name="lyrics_language_device">Bahasa perangkat (%1$s)</string>
@@ -727,6 +728,11 @@
     <string name="download_paused_resume">Unduhan dijeda, ketuk untuk melanjutkan</string>
     <string name="download_notification_title">Mengunduh %1$d dari %2$d</string>
     <string name="download_notification_paused">Pengunduhan dijeda, %1$d dari %2$d</string>
+    <string name="download_failed_title">Lagu tidak diunduh</string>
+    <string name="download_failed_text">Lagu yang tidak diunduh: %1$d. Lagu tersebut mungkin tidak tersedia.</string>
+    <string name="download_failed_repeat">Mengulang</string>
+    <string name="download_song_remove_title">Hapus lagunya?</string>
+    <string name="download_song_remove_playlist_text">Lagu %1$s akan dihapus dari playlist Anda dan dari perangkat ini.</string>
     <string name="library_downloads_retry">Coba lagi</string>
     <plurals name="library_downloads_failed">
         <item quantity="other">%d unduhan gagal</item>

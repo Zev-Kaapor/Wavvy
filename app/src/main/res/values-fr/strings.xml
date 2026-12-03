@@ -80,6 +80,7 @@
     <string name="lyrics_translate">Traduire les paroles</string>
     <string name="lyrics_options">Options des paroles</string>
     <string name="lyrics_title">Paroles</string>
+    <string name="lyrics_sync_back">Synchroniser les paroles</string>
     <string name="lyrics_section_translation">Traduction</string>
     <string name="lyrics_translate_language">Traduire en</string>
     <string name="lyrics_language_device">Langue de l’appareil (%1$s)</string>
@@ -743,6 +744,11 @@
     <string name="download_paused_resume">Téléchargement interrompu, appuyez pour continuer</string>
     <string name="download_notification_title">Téléchargement %1$d sur %2$d</string>
     <string name="download_notification_paused">Téléchargement en pause, %1$d sur %2$d</string>
+    <string name="download_failed_title">Chansons non téléchargées</string>
+    <string name="download_failed_text">Chansons non téléchargées : %1$d. Elles peuvent être indisponibles.</string>
+    <string name="download_failed_repeat">Répéter</string>
+    <string name="download_song_remove_title">Supprimer la chanson ?</string>
+    <string name="download_song_remove_playlist_text">La chanson %1$s sera supprimée de votre playlist et de cet appareil.</string>
     <string name="library_downloads_retry">Réessayer</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d téléchargement a échoué</item>

@@ -1,6 +1,9 @@
 package com.wavvy.app.features.player.ui.components
 
 // Compose animation
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -10,8 +13,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 // Compose layouts and foundations
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,6 +55,7 @@ import androidx.compose.runtime.setValue
 // UI styling and utilities
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -154,6 +161,12 @@ private fun LyricsList(
         var lastSeekAt by remember { mutableLongStateOf(0L) }
         var lastPosition by remember { mutableLongStateOf(positionMs()) }
 
+        // Dragging the timed lyrics lets go of the song, so the list stays where the user is until asked to follow it again
+        var isBrowsing by remember(lines) { mutableStateOf(false) }
+        LaunchedEffect(lines, isSynced) {
+            listState.interactionSource.interactions.collect { if (isSynced && it is DragInteraction.Start) isBrowsing = true }
+        }
+
         // Line being sung, it changes only when the song reaches the next line
         val activeIndex by remember(lines, isSynced) {
             derivedStateOf {
@@ -169,14 +182,14 @@ private fun LyricsList(
             if (abs(position - lastPosition) > PlayerDimens.LyricJumpMillis && sinceSeek > PlayerDimens.LyricSeekGraceMillis) {
                 manualIndex = null
                 val index = lines.indexOfLast { it.timeMs <= position }.coerceAtLeast(0)
-                listState.scrollToItem(index + 1, -centerOffset)
+                if (!isBrowsing) listState.scrollToItem(index + 1, -centerOffset)
             }
             lastPosition = position
         }
 
         // Slides by the exact distance to the new line, so the list never passes it and comes back
-        LaunchedEffect(activeIndex) {
-            if (!isSynced || activeIndex < 0) return@LaunchedEffect
+        LaunchedEffect(activeIndex, isBrowsing) {
+            if (!isSynced || isBrowsing || activeIndex < 0) return@LaunchedEffect
             val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == activeIndex + 1 }
             if (target == null) {
                 listState.scrollToItem(activeIndex + 1, -centerOffset)
@@ -214,6 +227,7 @@ private fun LyricsList(
                             onSeek(line.timeMs)
                             lastSeekAt = System.currentTimeMillis()
                             manualIndex = index
+                            isBrowsing = false
                             scope.launch { listState.scrollToItem(index + 1, -centerOffset) }
                         }
                     }
@@ -223,12 +237,54 @@ private fun LyricsList(
             item { Spacer(Modifier.height(if (isSynced) height * PlayerDimens.LyricsEndFraction else PlayerDimens.PlainLyricsBottom)) }
         }
 
+        // Follows the song again, standing it rests in the room under the lyrics so it covers no line, lying above the fade of the end
+        AnimatedVisibility(
+            visible = isSynced && isBrowsing,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = if (isLandscape) PlayerDimens.LyricSideLandscape else PlayerDimens.LyricSide)
+                .then(if (isLandscape) Modifier.padding(bottom = height * PlayerDimens.LyricsFadeFraction) else Modifier.offset(y = PlayerDimens.LyricsSyncDrop))
+        ) {
+            SyncButton(onClick = { isBrowsing = false })
+        }
+
         // The tap on a line holds it until the song catches up with it
         LaunchedEffect(manualIndex) {
             val held = manualIndex ?: return@LaunchedEffect
             delay(PlayerDimens.LyricJumpMillis)
             if (manualIndex == held) manualIndex = null
         }
+    }
+}
+
+// Pill that asks the lyrics to follow the song again
+@Composable
+private fun SyncButton(onClick: () -> Unit) {
+    val colors = WavvyTheme.colors
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PlayerDimens.LyricsSyncGap),
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(colors.tileScrim.copy(alpha = PlayerDimens.LyricsSyncAlpha))
+            .border(PlayerDimens.LyricsSyncBorder, colors.onMedia.copy(alpha = PlayerDimens.LyricsSyncBorderAlpha), CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = PlayerDimens.LyricsSyncSide, vertical = PlayerDimens.LyricsSyncTop)
+    ) {
+        Icon(
+            imageVector = WavvyIcons.Refresh,
+            contentDescription = null,
+            tint = colors.onMedia,
+            modifier = Modifier.size(PlayerDimens.LyricsSyncIcon)
+        )
+        Text(
+            text = stringResource(R.string.lyrics_sync_back),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.onMedia
+        )
     }
 }
 

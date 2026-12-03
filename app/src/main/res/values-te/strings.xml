@@ -76,6 +76,7 @@
     <string name="lyrics_translate">సాహిత్యాన్ని అనువదించు</string>
     <string name="lyrics_options">సాహిత్య ఎంపికలు</string>
     <string name="lyrics_title">సాహిత్యం</string>
+    <string name="lyrics_sync_back">సాహిత్యాన్ని సమకాలీకరించండి</string>
     <string name="lyrics_section_translation">అనువాదం</string>
     <string name="lyrics_translate_language">ఈ భాషలోకి అనువదించు</string>
     <string name="lyrics_language_device">పరికరం భాష (%1$s)</string>
@@ -739,6 +740,11 @@
     <string name="download_paused_resume">డౌన్‌లోడ్ పాజ్ చేయబడింది, కొనసాగించడానికి నొక్కండి</string>
     <string name="download_notification_title">%2$dలో %1$d డౌన్‌లోడ్ అవుతోంది</string>
     <string name="download_notification_paused">డౌన్‌లోడ్ పాజ్ చేయబడింది, %2$dలో %1$d</string>
+    <string name="download_failed_title">పాటలు డౌన్‌లోడ్ కాలేదు</string>
+    <string name="download_failed_text">పాటలు డౌన్‌లోడ్ చేయబడలేదు: %1$d. అవి అందుబాటులో ఉండకపోవచ్చు.</string>
+    <string name="download_failed_repeat">పునరావృతం చేయండి</string>
+    <string name="download_song_remove_title">పాటను తీసివేయాలా?</string>
+    <string name="download_song_remove_playlist_text">పాట %1$s మీ ప్లేజాబితా నుండి మరియు ఈ పరికరం నుండి తీసివేయబడుతుంది.</string>
     <string name="library_downloads_retry">మళ్లీ ప్రయత్నించండి</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d డౌన్‌లోడ్ విఫలమైంది</item>

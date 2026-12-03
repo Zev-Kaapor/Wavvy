@@ -84,6 +84,7 @@
     <string name="lyrics_translate">Sözləri tərcümə et</string>
     <string name="lyrics_options">Söz parametrləri</string>
     <string name="lyrics_title">Sözlər</string>
+    <string name="lyrics_sync_back">Mahnı sözlərini sinxronlaşdırın</string>
     <string name="lyrics_section_translation">Tərcümə</string>
     <string name="lyrics_translate_language">Tərcümə dili</string>
     <string name="lyrics_language_device">Cihazın dili (%1$s)</string>
@@ -747,6 +748,11 @@
     <string name="download_paused_resume">Endirmə dayandırıldı, davam etmək üçün klikləyin</string>
     <string name="download_notification_title">%2$d-dən %1$d-i endirilir</string>
     <string name="download_notification_paused">Endirmə dayandırıldı, %2$d-dən %1$d-i</string>
+    <string name="download_failed_title">Mahnılar endirilmədi</string>
+    <string name="download_failed_text">Mahnılar endirilməmişdir: %1$d. Onlar mövcud olmaya bilər.</string>
+    <string name="download_failed_repeat">təkrarlayın</string>
+    <string name="download_song_remove_title">Mahnı silinsin?</string>
+    <string name="download_song_remove_playlist_text">%1$s-ci mahnı pleylistinizdən və bu cihazdan silinəcək.</string>
     <string name="library_downloads_retry">Yenidən cəhd edin</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d yükləmə alınmadı</item>

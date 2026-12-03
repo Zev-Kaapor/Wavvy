@@ -80,6 +80,7 @@
     <string name="lyrics_translate">Isalin ang lyrics</string>
     <string name="lyrics_options">Mga opsyon ng lyrics</string>
     <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_sync_back">I-sync ang lyrics</string>
     <string name="lyrics_section_translation">Salin</string>
     <string name="lyrics_translate_language">Isalin sa</string>
     <string name="lyrics_language_device">Wika ng device (%1$s)</string>
@@ -743,6 +744,11 @@
     <string name="download_paused_resume">Naka-pause ang pag-download, i-tap para magpatuloy</string>
     <string name="download_notification_title">Dina-download ang %1$d ng %2$d</string>
     <string name="download_notification_paused">Naka-pause ang pag-download, %1$d ng %2$d</string>
+    <string name="download_failed_title">Hindi na-download ang mga kanta</string>
+    <string name="download_failed_text">Hindi na-download ang mga kanta: %1$d. Maaaring hindi magagamit ang mga ito.</string>
+    <string name="download_failed_repeat">Ulitin</string>
+    <string name="download_song_remove_title">Alisin ang kanta?</string>
+    <string name="download_song_remove_playlist_text">Aalisin ang kantang %1$s sa iyong playlist at sa device na ito.</string>
     <string name="library_downloads_retry">Subukan muli</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">%d download ang hindi natuloy</item>

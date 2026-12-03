@@ -76,6 +76,7 @@
     <string name="lyrics_translate">歌詞を翻訳</string>
     <string name="lyrics_options">歌詞のオプション</string>
     <string name="lyrics_title">歌詞</string>
+    <string name="lyrics_sync_back">歌詞を同期する</string>
     <string name="lyrics_section_translation">翻訳</string>
     <string name="lyrics_translate_language">翻訳先の言語</string>
     <string name="lyrics_language_device">端末の言語（%1$s）</string>
@@ -727,6 +728,11 @@
     <string name="download_paused_resume">ダウンロードが一時停止されました。続行するにはタップしてください</string>
     <string name="download_notification_title">%1$d/%2$d をダウンロード中</string>
     <string name="download_notification_paused">ダウンロードが一時停止されました、%1$d/%2$d</string>
+    <string name="download_failed_title">ダウンロードされていない曲</string>
+    <string name="download_failed_text">ダウンロードされていない曲: %1$d. 利用できない可能性があります。</string>
+    <string name="download_failed_repeat">繰り返す</string>
+    <string name="download_song_remove_title">曲を削除しますか？</string>
+    <string name="download_song_remove_playlist_text">曲 %1$s はプレイリストとこのデバイスから削除されます。</string>
     <string name="library_downloads_retry">再試行</string>
     <plurals name="library_downloads_failed">
         <item quantity="other">%d件のダウンロードが失敗しました</item>

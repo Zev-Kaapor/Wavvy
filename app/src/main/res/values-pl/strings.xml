@@ -76,6 +76,7 @@
     <string name="lyrics_translate">Przetłumacz tekst</string>
     <string name="lyrics_options">Opcje tekstu</string>
     <string name="lyrics_title">Tekst</string>
+    <string name="lyrics_sync_back">Synchronizuj teksty</string>
     <string name="lyrics_section_translation">Tłumaczenie</string>
     <string name="lyrics_translate_language">Przetłumacz na</string>
     <string name="lyrics_language_device">Język urządzenia (%1$s)</string>
@@ -763,6 +764,11 @@
     <string name="download_paused_resume">Pobieranie wstrzymane. Kliknij, aby kontynuować</string>
     <string name="download_notification_title">Pobieranie %1$d z %2$d</string>
     <string name="download_notification_paused">Pobieranie wstrzymane, %1$d z %2$d</string>
+    <string name="download_failed_title">Utwory nie zostały pobrane</string>
+    <string name="download_failed_text">Utwory, które nie zostały pobrane: %1$d. Mogą być niedostępne.</string>
+    <string name="download_failed_repeat">Powtarzać</string>
+    <string name="download_song_remove_title">Usunąć piosenkę?</string>
+    <string name="download_song_remove_playlist_text">Utwór %1$s zostanie usunięty z Twojej playlisty i tego urządzenia.</string>
     <string name="library_downloads_retry">Spróbuj ponownie</string>
     <plurals name="library_downloads_failed">
         <item quantity="one">Nie powiodło się pobieranie: %d</item>

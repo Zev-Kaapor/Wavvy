@@ -76,6 +76,7 @@
     <string name="lyrics_translate">បកប្រែទំនុកច្រៀង</string>
     <string name="lyrics_options">ជម្រើសទំនុកច្រៀង</string>
     <string name="lyrics_title">ទំនុកច្រៀង</string>
+    <string name="lyrics_sync_back">ធ្វើសមកាលកម្មអត្ថបទចម្រៀង</string>
     <string name="lyrics_section_translation">ការបកប្រែ</string>
     <string name="lyrics_translate_language">បកប្រែជា</string>
     <string name="lyrics_language_device">ភាសារបស់ឧបករណ៍ (%1$s)</string>
@@ -727,6 +728,11 @@
     <string name="download_paused_resume">ការទាញយកត្រូវបានផ្អាក សូមចុចដើម្បីបន្ត</string>
     <string name="download_notification_title">ការទាញយក %1$d នៃ %2$d</string>
     <string name="download_notification_paused">ការទាញយកបានផ្អាក %1$d នៃ %2$d</string>
+    <string name="download_failed_title">បទចម្រៀងមិនត្រូវបានទាញយកទេ។</string>
+    <string name="download_failed_text">បទចម្រៀងមិនត្រូវបានទាញយក៖ %1$d. ពួកគេប្រហែលជាមិនអាចប្រើបានទេ។</string>
+    <string name="download_failed_repeat">ធ្វើម្តងទៀត</string>
+    <string name="download_song_remove_title">ដក​បទ​ចម្រៀង​ចេញ?</string>
+    <string name="download_song_remove_playlist_text">បទចម្រៀង %1$s នឹងត្រូវបានយកចេញពីបញ្ជីចាក់របស់អ្នក និងពីឧបករណ៍នេះ។</string>
     <string name="library_downloads_retry">ព្យាយាមម្តងទៀត</string>
     <plurals name="library_downloads_failed">
         <item quantity="other">ការទាញយក %d បរាជ័យ</item>
