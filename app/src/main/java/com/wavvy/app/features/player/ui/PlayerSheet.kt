@@ -123,7 +123,9 @@ fun PlayerSheet(
     isLandscape: Boolean,
     modifier: Modifier = Modifier,
     // How far the middle of the pill moves from the middle of the screen, so it sits in the middle of the content
-    pillShift: Dp = PlayerDimens.None
+    pillShift: Dp = PlayerDimens.None,
+    // Told when the player opens over the pages and when it leaves them
+    onOpenChange: (Boolean) -> Unit = {}
 ) {
     val track by PlayerConnection.track.collectAsState()
 
@@ -134,6 +136,7 @@ fun PlayerSheet(
             bottomPadding = bottomPadding,
             isLandscape = isLandscape,
             pillShift = pillShift,
+            onOpenChange = onOpenChange,
             modifier = modifier
         )
     }
@@ -147,6 +150,7 @@ private fun PlayerSheetContent(
     bottomPadding: Dp,
     isLandscape: Boolean,
     pillShift: Dp,
+    onOpenChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPlaying by PlayerConnection.isPlaying.collectAsState()
@@ -233,6 +237,12 @@ private fun PlayerSheetContent(
                 )
             }
         } while (isPlaying)
+    }
+
+    // The pages under the player learn that it covers them, and that it left when the player is emptied
+    DisposableEffect(isExpanded) {
+        onOpenChange(isExpanded)
+        onDispose { onOpenChange(false) }
     }
 
     // The back button closes the queue, then the lyrics, then the open player, before anything else

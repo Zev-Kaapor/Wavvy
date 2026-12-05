@@ -75,7 +75,7 @@
 Wavvy grew one small piece at a time, with every screen reviewed and polished before the next one began, and an earlier version of the app as the base of its design. Version 1.0.0 is where it all comes together, the first complete release.
 
 <details>
-<summary><b>📅 Progress by version</b> • every step, from the first version to 1.2.0</summary>
+<summary><b>📅 Progress by version</b> • every step, from the first version to 1.2.1</summary>
 
 <br>
 
@@ -119,6 +119,7 @@ Wavvy grew one small piece at a time, with every screen reviewed and polished be
 | **Version 1.1.1:** the pause shows at the tap and the notification of the downloads tells how far they are<br><br>**New**<br>• The notification of the downloads says how many songs are done of all of them, with the bar and the percent, and another one says when they are paused<br>• The permission of the notifications is also asked when a download starts, as it is when a song plays<br><br>**Fixed**<br>• With the crossfade on pause, the buttons say it is paused as soon as it is asked, and not when the fade ends | ✅ Done, version 1.1.1 |
 | **Version 1.1.2:** long playlists download without freezing the app, the songs that cannot be downloaded are skipped and the synced lyrics stay where you drag them<br><br>**New**<br>• The songs that could not be downloaded are listed at the end, to be tried again with their progress or taken out of your playlist after a question<br>• A tap on the notification of the downloads opens the playlist, the album or the podcast that is coming<br>• A button that follows the song again after the synced lyrics are dragged<br><br>**Fixed**<br>• Downloading, pausing and removing a playlist of hundreds of songs no longer freezes the app<br>• A song that cannot be downloaded no longer holds the queue, a loss of the internet is not taken as its fault and the queue goes on when the app is opened again<br>• A playlist opened again shows how far its download is<br>• A link of a playlist closes the open player to show the page | ✅ Done, version 1.1.2 |
 | **Version 1.2.0:** the background voice is shown with its line in the lyrics and the quick picks can come from YouTube Music<br><br>**New**<br>• What the background voice sings stays under its line in the lyrics, smaller and fainter, lit with it and word by word when the source times it<br>• The choice of where the quick picks of the Home come from, YouTube Music, which is the one it starts with, or what you listen to<br>• The speed dial puts the songs of the Home before its albums and lists<br><br>**Fixed**<br>• The button that follows the synced lyrics again stays on the side the lines are aligned to and leaves at once when the lyrics close | ✅ Done, version 1.2.0 |
+| **Version 1.2.1:** one fix, the back button now closes the open player at once, instead of first going back on the page hidden under it, such as the results of a search | ✅ Done, version 1.2.1 |
 
 </details>
 

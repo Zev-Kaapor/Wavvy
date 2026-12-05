@@ -61,6 +61,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -246,6 +248,9 @@ fun MainScaffold(
     var navBarHeight by remember { mutableStateOf(PlayerDimens.None) }
     var railWidth by remember { mutableStateOf(PlayerDimens.None) }
 
+    // The player says when it is open over the pages
+    var isPlayerOpen by remember { mutableStateOf(false) }
+
     val onSelect: (MainTab) -> Unit = { tab ->
         // A page that was opened from this tab goes away and brings the tab back, which restoring the saved state would put back
         val closedPages = routeTab == null && tab == selected && navController.popBackStack(tab.route, inclusive = false)
@@ -335,24 +340,28 @@ fun MainScaffold(
                             .then(if (showsBar) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier)
                             .windowInsetsPadding(WindowInsets.displayCutout.only(if (showsBar) WindowInsetsSides.End else WindowInsetsSides.Horizontal))
                     ) {
-                        MainNavHost(
-                            navController = navController,
-                            startTab = startTab,
-                            onProfileClick = { profileOpen = true },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        CoveredPages(isPlayerOpen) {
+                            MainNavHost(
+                                navController = navController,
+                                startTab = startTab,
+                                onProfileClick = { profileOpen = true },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                         MiniPlayerShade(visible = shadeVisible, isLandscape = true, modifier = Modifier.align(Alignment.BottomCenter))
                     }
                 }
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     Box(modifier = Modifier.weight(1f)) {
-                        MainNavHost(
-                            navController = navController,
-                            startTab = startTab,
-                            onProfileClick = { profileOpen = true },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        CoveredPages(isPlayerOpen) {
+                            MainNavHost(
+                                navController = navController,
+                                startTab = startTab,
+                                onProfileClick = { profileOpen = true },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                         MiniPlayerShade(visible = shadeVisible, isLandscape = false, modifier = Modifier.align(Alignment.BottomCenter))
                     }
                     if (showsBar) {
@@ -367,7 +376,7 @@ fun MainScaffold(
         }
 
         // Above the bar and the content, opening over the whole screen, below the profile menu
-        PlayerSheet(bottomPadding = pillBottom, isLandscape = isLandscape, pillShift = pillShift)
+        PlayerSheet(bottomPadding = pillBottom, isLandscape = isLandscape, pillShift = pillShift, onOpenChange = { isPlayerOpen = it })
 
         // Over the bar and the rail, so the whole screen dims behind it
         ProfileSheet(
@@ -670,6 +679,13 @@ private fun MainNavHost(
             composable(tab.route) { TabPlaceholder() }
         }
     }
+}
+
+// Keeps the back of the pages quiet while the open player covers them, or a page that came after it would answer in its place
+@Composable
+private fun CoveredPages(isCovered: Boolean, content: @Composable () -> Unit) {
+    val owner = rememberNavigationEventDispatcherOwner(enabled = !isCovered)
+    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner, content = content)
 }
 
 // The page of the podcasts of the Explore tab, where the library sends to find one
