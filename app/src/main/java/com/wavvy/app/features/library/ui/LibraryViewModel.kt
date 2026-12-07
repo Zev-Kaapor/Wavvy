@@ -35,6 +35,7 @@ import com.wavvy.app.features.library.data.LibrarySource
 import com.wavvy.app.features.library.data.LibraryStore
 import com.wavvy.app.features.playlist.data.PlaylistChanges
 import com.wavvy.app.features.settings.data.ContentPrefs
+import com.wavvy.app.features.settings.data.SettingsStore
 import com.wavvy.app.features.playlist.data.PlaylistEvent
 import com.wavvy.app.features.playlist.data.PlaylistRepository
 
@@ -231,6 +232,16 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         // A playlist made, changed or deleted anywhere shows in the list
         viewModelScope.launch {
             PlaylistChanges.version.drop(1).collect { refresh() }
+        }
+
+        // An artist followed or left on the device shows in the subscriptions, which are asked again when they failed, as for a guest
+        viewModelScope.launch {
+            SettingsStore(application).localArtists.drop(1).collect {
+                val current = mutableState.value
+                if (current.group == LibraryGroup.Artists && current.source == LibrarySource.Subscriptions) {
+                    if (current.status == LibraryStatus.Error) load() else refresh()
+                }
+            }
         }
 
         // A song that lost its like leaves the list of the songs before the answer comes

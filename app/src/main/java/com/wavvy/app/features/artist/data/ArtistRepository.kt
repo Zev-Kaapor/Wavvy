@@ -4,9 +4,16 @@ package com.wavvy.app.features.artist.data
 import android.content.Context
 import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
+// Coroutines
+import kotlinx.coroutines.flow.first
 // Project resources
 import com.wavvy.app.core.innertube.InnerTubeClient
 import com.wavvy.app.core.innertube.currentSession
+import com.wavvy.app.features.auth.data.Entry
+import com.wavvy.app.features.auth.data.EntryStore
+import com.wavvy.app.features.notifications.data.ReleaseWatcher
+import com.wavvy.app.features.settings.data.LocalArtist
+import com.wavvy.app.features.settings.data.SettingsStore
 import com.wavvy.app.features.collection.data.CollectionKind
 import com.wavvy.app.features.collection.data.CollectionRepository
 import com.wavvy.app.features.home.data.ChannelPrefix
@@ -29,8 +36,19 @@ class ArtistRepository(context: Context) {
 
         val page = ArtistParser.parse(response, Calendar.getInstance().get(Calendar.YEAR))
             ?: return Result.failure(IllegalStateException("The page has no header"))
-        return Result.success(withMoreSongs(page))
+        return Result.success(withDeviceFollow(id, withMoreSongs(page)))
     }
+
+    // With no account the subscription of the page is whether the artist is followed on the device, there is none to ask for
+    private suspend fun withDeviceFollow(id: String, page: ArtistPage): ArtistPage {
+        if (!isGuest()) return page
+
+        val isFollowed = SettingsStore(appContext).localArtists.first().any { it.id == id }
+        val base = page.subscription ?: ArtistSubscription(id, false, null, null, null, null)
+        return page.copy(subscription = base.copy(isSubscribed = isFollowed))
+    }
+
+    private suspend fun isGuest(): Boolean = EntryStore(appContext).entry.first() != Entry.Google
 
     // The photo, the name and the subscribers of an artist, without the rest of the page, kept for the next time
     suspend fun summary(id: String): Result<ArtistSummary> {
@@ -48,10 +66,17 @@ class ArtistRepository(context: Context) {
     suspend fun profile(channelIds: List<String>, name: String): Result<ArtistProfile?> =
         musicBrainz.profile(channelIds.filter { it.startsWith(ChannelPrefix) }.distinct(), name)
 
-    // Subscribes the account to the artist or takes the subscription away
-    suspend fun setSubscribed(subscription: ArtistSubscription, subscribe: Boolean): Result<Unit> =
-        InnerTubeClient.subscription(currentSession(appContext), subscription.channelId, subscribe, subscription.subscribeParams.takeIf { subscribe })
+    // Subscribes the account to the artist or takes it away, with no account it follows the artist on the device
+    suspend fun setSubscribed(subscription: ArtistSubscription, subscribe: Boolean, artist: LocalArtist): Result<Unit> {
+        if (isGuest()) {
+            SettingsStore(appContext).setLocalArtist(artist, subscribe)
+            if (subscribe) ReleaseWatcher.check(appContext, force = true)
+            return Result.success(Unit)
+        }
+
+        return InnerTubeClient.subscription(currentSession(appContext), subscription.channelId, subscribe, subscription.subscribeParams.takeIf { subscribe })
             .map { }
+    }
 
     // The top songs of the page followed by the ones of the list behind the title of the shelf, which has more of them
     private suspend fun withMoreSongs(page: ArtistPage): ArtistPage {

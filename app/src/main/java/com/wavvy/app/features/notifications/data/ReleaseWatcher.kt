@@ -48,7 +48,7 @@ private val YearPattern = Regex("\\b(20\\d\\d)\\b")
 // An artist the account follows
 private class FollowedArtist(val id: String, val name: String, val photo: String?)
 
-// Looks at the artists the account follows for releases that were not there before, so the app can tell the user, adapted from the idea of the Activity page of YouTube Music
+// Looks at the artists followed, by the account or on the device, for new releases, so the app can tell the user
 object ReleaseWatcher {
     private val running = Mutex()
 
@@ -64,9 +64,13 @@ object ReleaseWatcher {
             if (!force && now - preferences.getLong(LastCheckKey, 0L) < CheckIntervalMillis) return emptyList()
 
             val session = currentSession(app)
-            if (session.cookies.isNullOrBlank()) return emptyList()
-            val muted = SettingsStore(app).mutedArtists.first()
-            val artists = followedArtists(session).getOrNull()?.filter { it.id !in muted }?.takeIf { it.isNotEmpty() } ?: return emptyList()
+            val store = SettingsStore(app)
+            val muted = store.mutedArtists.first()
+
+            // The artists of the account, a guest has none, and the ones followed on the device, whose pages open for anyone
+            val account = if (session.cookies.isNullOrBlank()) emptyList() else followedArtists(session).getOrNull() ?: return emptyList()
+            val onDevice = store.localArtists.first().map { FollowedArtist(it.id, it.name, it.photoUrl) }
+            val artists = (account + onDevice).distinctBy { it.id }.filter { it.id !in muted }.takeIf { it.isNotEmpty() } ?: return emptyList()
 
             // A few at a time, so a long list does not open too many connections at once
             val gate = Semaphore(ParallelArtists)

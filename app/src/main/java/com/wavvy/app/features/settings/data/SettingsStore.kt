@@ -66,6 +66,9 @@ data class DownloadSettings(
 // A podcast whose newest episodes download by themselves, with what the settings show of it
 data class AutoPodcast(val id: String, val title: String, val coverUrl: String?)
 
+// An artist followed only on this device, by a user with no account, with what the releases of it need
+data class LocalArtist(val id: String, val name: String, val photoUrl: String?)
+
 // What the settings of the content are
 data class ContentSettings(
     // True when videos show in the Home, which keeps to music otherwise
@@ -231,6 +234,7 @@ private val DownloadLimitKey = stringPreferencesKey("download_limit")
 private val RadioFavoritesKey = stringPreferencesKey("radio_favorites")
 private val RadioRecentsKey = stringPreferencesKey("radio_recents")
 private val MutedArtistsKey = stringSetPreferencesKey("muted_artists")
+private val LocalArtistsKey = stringPreferencesKey("local_artists")
 private val AutoPodcastsKey = stringPreferencesKey("auto_podcasts")
 private val AutoEpisodesKey = stringSetPreferencesKey("auto_podcast_episodes")
 
@@ -245,6 +249,20 @@ private fun autoPodcastsOf(json: String?): List<AutoPodcast> = runCatching {
     (0 until array.length()).map { index ->
         val podcast = array.getJSONObject(index)
         AutoPodcast(podcast.getString(AutoIdField), podcast.optString(AutoTitleField), podcast.optString(AutoCoverField).takeIf { it.isNotEmpty() })
+    }
+}.getOrDefault(emptyList())
+
+// The names of the parts of an artist followed on the device as they are kept
+private const val ArtistIdField = "id"
+private const val ArtistNameField = "name"
+private const val ArtistPhotoField = "photo"
+
+// The artists followed on the device from what is kept, none when nothing is kept or it cannot be read
+private fun localArtistsOf(json: String?): List<LocalArtist> = runCatching {
+    val array = JSONArray(json ?: return emptyList())
+    (0 until array.length()).map { index ->
+        val artist = array.getJSONObject(index)
+        LocalArtist(artist.getString(ArtistIdField), artist.optString(ArtistNameField), artist.optString(ArtistPhotoField).takeIf { it.isNotEmpty() })
     }
 }.getOrDefault(emptyList())
 private val ShowVideosKey = booleanPreferencesKey("show_videos")
@@ -337,6 +355,9 @@ class SettingsStore(context: Context) {
 
     // The artists the user does not want to be told about, the others are, so a new subscription tells from the start
     val mutedArtists: Flow<Set<String>> = dataStore.data.map { it[MutedArtistsKey].orEmpty() }
+
+    // The artists followed on this device, for a user with no account, which the backup keeps with the rest of the settings
+    val localArtists: Flow<List<LocalArtist>> = dataStore.data.map { it[LocalArtistsKey] }.distinctUntilChanged().map(::localArtistsOf)
 
     val content: Flow<ContentSettings> = dataStore.data.map { preferences ->
         ContentSettings(
@@ -668,6 +689,15 @@ class SettingsStore(context: Context) {
 
     suspend fun setRadioRecents(value: List<RadioStation>) {
         dataStore.edit { it[RadioRecentsKey] = radioStationsToJson(value) }
+    }
+
+    // Follows an artist on this device or stops following
+    suspend fun setLocalArtist(artist: LocalArtist, isOn: Boolean) {
+        dataStore.edit { preferences ->
+            val others = localArtistsOf(preferences[LocalArtistsKey]).filter { it.id != artist.id }
+            val artists = if (isOn) others + artist else others
+            preferences[LocalArtistsKey] = JSONArray(artists.map { JSONObject().put(ArtistIdField, it.id).put(ArtistNameField, it.name).put(ArtistPhotoField, it.photoUrl) }).toString()
+        }
     }
 
     suspend fun setAutoPodcast(podcast: AutoPodcast, isOn: Boolean) {

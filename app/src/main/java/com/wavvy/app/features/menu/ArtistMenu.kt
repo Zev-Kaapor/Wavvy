@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 // Project resources
 import com.wavvy.app.R
+import com.wavvy.app.features.settings.data.LocalArtist
 import com.wavvy.app.features.settings.data.SettingsStore
 import com.wavvy.app.core.designsystem.components.LocalSheetClose
 import com.wavvy.app.core.designsystem.components.WavvySheet
@@ -85,11 +86,12 @@ internal fun ArtistMenu(item: HomeItem) {
                 // The words of the button are the ones YouTube Music sends, in the language of the request
                 if (subscription != null) {
                     MenuReveal {
-                        val label = (if (isSubscribed) subscription.subscribedLabel else subscription.unsubscribedLabel).orEmpty()
+                        val label = (if (isSubscribed) subscription.subscribedLabel else subscription.unsubscribedLabel)
+                            ?: stringResource(if (isSubscribed) R.string.artist_following else R.string.artist_follow)
                         MenuCard(WavvyIcons.Subscriptions, label) {
                             scope.launch {
                                 val wanted = !isSubscribed
-                                ArtistRepository(context).setSubscribed(subscription, wanted).onSuccess {
+                                ArtistRepository(context).setSubscribed(subscription, wanted, LocalArtist(item.id, item.title, item.thumbnailUrl)).onSuccess {
                                     isSubscribed = wanted
                                     // A new subscription tells about the releases from the start, as the page of the artist does
                                     SettingsStore(context).setArtistNotifications(item.id, isOn = true)

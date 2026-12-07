@@ -435,7 +435,9 @@ internal fun SubscribeButton(
     subscription: ArtistSubscription,
     onClick: () -> Unit
 ) {
-    val label = if (subscription.isSubscribed) subscription.subscribedLabel else subscription.unsubscribedLabel
+    // The words of YouTube Music, and the ones of the app when it gave none, which is when the artist is followed on the device
+    val label = (if (subscription.isSubscribed) subscription.subscribedLabel else subscription.unsubscribedLabel)
+        ?: stringResource(if (subscription.isSubscribed) R.string.artist_following else R.string.artist_follow)
 
     // Light with dark words while the account is not subscribed, which asks for the tap, and quiet once it is
     val container = if (subscription.isSubscribed) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.onBackground
@@ -450,9 +452,7 @@ internal fun SubscribeButton(
             .clickable(onClick = onClick)
             .padding(horizontal = ArtistDimens.SubscribePadding)
     ) {
-        label?.let {
-            Text(text = it, style = MaterialTheme.typography.labelMedium, color = content)
-        }
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = content)
 
         subscription.countText?.let {
             Spacer(modifier = Modifier.width(ArtistDimens.SubscribeGap))

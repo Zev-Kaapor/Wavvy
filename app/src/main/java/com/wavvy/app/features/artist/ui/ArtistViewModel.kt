@@ -25,6 +25,7 @@ import com.wavvy.app.core.navigation.ArtistIdArg
 import com.wavvy.app.features.artist.data.ArtistPage
 import com.wavvy.app.features.artist.data.ArtistProfile
 import com.wavvy.app.features.artist.data.ArtistRepository
+import com.wavvy.app.features.settings.data.LocalArtist
 import com.wavvy.app.features.settings.data.SettingsStore
 
 // What the page is doing, waiting for the answer, showing it or failed
@@ -88,7 +89,7 @@ class ArtistViewModel(
         viewModelScope.launch {
             // A new subscription tells about the releases from the start, and one that ends takes its choice with it
             store.setArtistNotifications(id, isOn = true)
-            repository.setSubscribed(subscription, subscribe).onFailure {
+            repository.setSubscribed(subscription, subscribe, LocalArtist(id, page.name, page.photoUrl ?: page.bannerUrl)).onFailure {
                 mutableState.update { current -> current.copy(page = current.page?.copy(subscription = subscription)) }
             }
         }

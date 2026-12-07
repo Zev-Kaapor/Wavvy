@@ -75,7 +75,7 @@
 Wavvy grew one small piece at a time, with every screen reviewed and polished before the next one began, and an earlier version of the app as the base of its design. Version 1.0.0 is where it all comes together, the first complete release.
 
 <details>
-<summary><b>📅 Progress by version</b> • every step, from the first version to 1.2.1</summary>
+<summary><b>📅 Progress by version</b> • every step, from the first version to 1.3.0</summary>
 
 <br>
 
@@ -120,6 +120,7 @@ Wavvy grew one small piece at a time, with every screen reviewed and polished be
 | **Version 1.1.2:** long playlists download without freezing the app, the songs that cannot be downloaded are skipped and the synced lyrics stay where you drag them<br><br>**New**<br>• The songs that could not be downloaded are listed at the end, to be tried again with their progress or taken out of your playlist after a question<br>• A tap on the notification of the downloads opens the playlist, the album or the podcast that is coming<br>• A button that follows the song again after the synced lyrics are dragged<br><br>**Fixed**<br>• Downloading, pausing and removing a playlist of hundreds of songs no longer freezes the app<br>• A song that cannot be downloaded no longer holds the queue, a loss of the internet is not taken as its fault and the queue goes on when the app is opened again<br>• A playlist opened again shows how far its download is<br>• A link of a playlist closes the open player to show the page | ✅ Done, version 1.1.2 |
 | **Version 1.2.0:** the background voice is shown with its line in the lyrics and the quick picks can come from YouTube Music<br><br>**New**<br>• What the background voice sings stays under its line in the lyrics, smaller and fainter, lit with it and word by word when the source times it<br>• The choice of where the quick picks of the Home come from, YouTube Music, which is the one it starts with, or what you listen to<br>• The speed dial puts the songs of the Home before its albums and lists<br><br>**Fixed**<br>• The button that follows the synced lyrics again stays on the side the lines are aligned to and leaves at once when the lyrics close | ✅ Done, version 1.2.0 |
 | **Version 1.2.1:** one fix, the back button now closes the open player at once, instead of first going back on the page hidden under it, such as the results of a search | ✅ Done, version 1.2.1 |
+| **Version 1.3.0:** artists can be followed with no account, kept on the device, and the new releases of the ones you follow come as a notice for everyone<br><br>**New**<br>• Follow an artist with no account, on the page of the artist or in its menu, kept only on the device and in the backup, with the bell for its new releases<br>• The artists followed on the device show in the subscriptions of the library and are looked at for new releases, the notice comes as it does for the ones of the account<br><br>**Fixed**<br>• The back button closes the open player first, and no longer goes back on the page hidden under it | ✅ Done, version 1.3.0 |
 
 </details>
 
@@ -227,7 +228,7 @@ Nothing is being built right now, everything that was planned is already in the 
 - Links of YouTube and YouTube Music open in the app
 
 #### 🎤 Albums, artists and podcasts
-- **Artists**: subscription, a bell for the new releases, popular songs, albums, singles, videos, who the artist is (when it was born or formed, the genres and the links) and the description in your language
+- **Artists**: subscription, or a follow kept on the device when there is no account, a bell for the new releases, popular songs, albums, singles, videos, who the artist is (when it was born or formed, the genres and the links) and the description in your language
 - **Albums and playlists** with the artist and the numbers, play, shuffle, download, save to the library, a search and filters inside the page (downloaded, songs only, no explicit) and the orders that fit each one
 - **Comments** of albums and songs to read, by the top or the newest, with the replies, the translation, the times that jump the song and the page of who wrote them
 - **Podcasts**: the page of a podcast with filters and search, the page of an episode, more from the same podcast, the countdown of an episode that is not out, episodes for later and automatic downloads of the newest ones
@@ -302,6 +303,7 @@ Nothing is being built right now, everything that was planned is already in the 
 
 #### 🔔 Notifications and updates
 - A notice of the new releases of the artists you follow, in an Activity screen, on the bell and as a system notification, with how often to look
+- It also works with no account: the artists you follow on the device are looked at the same way, since the page of an artist opens for anyone, and they travel in the backup
 - Updates inside the app: it looks for a new version every time it opens and every few hours, tells you with a notification, downloads the file and installs it, with what changed in each version, which you can translate
 - Pause the updates, choose how often to look, and see the versions on GitHub
 
